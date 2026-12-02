@@ -1,0 +1,2207 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Cap sur Sarlat-la-Canéda — Exercice interactif FLE</title>
+
+  <!-- Polices Google Fonts : Fredoka & Nunito -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@600;700;800&display=swap" rel="stylesheet">
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            cream: '#FFFDF7',
+            ink: '#1E293B',
+            coral: '#FF6B6B',
+            sunny: '#FFD166',
+            mint: '#06D6A0',
+            ocean: '#118AB2'
+          },
+          fontFamily: {
+            display: ['Fredoka', 'sans-serif'],
+            body: ['Nunito', 'sans-serif']
+          }
+        }
+      }
+    }
+  </script>
+
+  <style>
+    :root {
+      --cream: #FFFDF7;
+      --ink: #1E293B;
+      --coral: #FF6B6B;
+      --sunny: #FFD166;
+      --mint: #06D6A0;
+      --ocean: #118AB2;
+    }
+
+    body {
+      background-color: var(--cream);
+      color: var(--ink);
+      font-family: 'Nunito', sans-serif;
+      background-image: radial-gradient(#CBD5E1 1px, transparent 1px);
+      background-size: 18px 18px;
+      overflow-x: hidden;
+    }
+
+    h1, h2, h3, h4, .font-display {
+      font-family: 'Fredoka', sans-serif;
+    }
+
+    .pop-card {
+      background: #FFFFFF;
+      border: 3px solid var(--ink);
+      border-radius: 1rem;
+      box-shadow: 4px 4px 0px var(--ink);
+    }
+
+    .btn-pop {
+      border: 2.5px solid var(--ink);
+      border-radius: 0.7rem;
+      box-shadow: 2.5px 2.5px 0px var(--ink);
+      font-family: 'Fredoka', sans-serif;
+      font-weight: 600;
+      transition: transform 0.1s ease, box-shadow 0.1s ease;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.3rem;
+      user-select: none;
+    }
+
+    .btn-pop:hover:not(:disabled) {
+      transform: translate(-1px, -1px);
+      box-shadow: 3.5px 3.5px 0px var(--ink);
+    }
+
+    .btn-pop:active:not(:disabled) {
+      transform: translate(1.5px, 1.5px);
+      box-shadow: 1px 1px 0px var(--ink);
+    }
+
+    .btn-pop:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+
+    .btn-mini {
+      border: 2px solid var(--ink);
+      border-radius: 0.55rem;
+      box-shadow: 2px 2px 0px var(--ink);
+      font-family: 'Fredoka', sans-serif;
+      font-weight: 600;
+      font-size: 0.78rem;
+      padding: 0.28rem 0.55rem;
+      line-height: 1.15;
+      transition: transform 0.1s ease, box-shadow 0.1s ease;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.25rem;
+      user-select: none;
+    }
+
+    .btn-mini:hover:not(:disabled) {
+      transform: translate(-1px, -1px);
+      box-shadow: 3px 3px 0px var(--ink);
+    }
+
+    .btn-mini:active:not(:disabled) {
+      transform: translate(1px, 1px);
+      box-shadow: 1px 1px 0px var(--ink);
+    }
+
+    .select-mini {
+      border: 2px solid var(--ink);
+      border-radius: 0.55rem;
+      padding: 0.28rem 0.45rem;
+      font-weight: 700;
+      font-size: 0.8rem;
+      background: #FFFFFF;
+      color: var(--ink);
+      outline: none;
+    }
+
+    .select-mini:focus {
+      border-color: var(--ocean);
+    }
+
+    .mode-active {
+      background-color: var(--coral) !important;
+      color: #FFFFFF !important;
+    }
+
+    @keyframes splashShake {
+      0%, 100% { transform: scale(1) rotate(0deg); }
+      25% { transform: scale(1.12) rotate(-6deg); }
+      75% { transform: scale(1.12) rotate(6deg); }
+    }
+    .animate-splash {
+      animation: splashShake 0.45s ease-in-out;
+    }
+
+    @keyframes modalPop {
+      0% { opacity: 0; transform: scale(0.92) translateY(8px); }
+      100% { opacity: 1; transform: scale(1) translateY(0); }
+    }
+    .animate-modal {
+      animation: modalPop 0.22s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col text-ink">
+
+  <!-- BARRE SUPÉRIEURE ÉPURÉE -->
+  <header class="bg-white sticky top-0 z-30" style="border-bottom: 3px solid #1E293B;">
+    <div class="max-w-[1400px] mx-auto px-3 py-2 flex flex-wrap items-center justify-between gap-2">
+
+      <!-- Bascule Mode 1 / Mode 2 -->
+      <div class="flex items-center gap-1.5">
+        <button type="button" id="modeBtn1" onclick="setMode(1)" class="btn-pop mode-active px-3 py-1.5 text-xs sm:text-sm bg-white text-ink">
+          Mode 1 : Se déplacer
+        </button>
+        <button type="button" id="modeBtn2" onclick="setMode(2)" class="btn-pop px-3 py-1.5 text-xs sm:text-sm bg-white text-ink">
+          Mode 2 : Guider
+        </button>
+      </div>
+
+      <!-- Actions essentielles + Icône de grand-mère + Boîte à outils directions -->
+      <div class="flex items-center gap-1.5 flex-wrap">
+        <button type="button" onclick="resetFrogToStart()" class="btn-pop bg-white text-ink px-2.5 py-1.5 text-xs sm:text-sm">
+          ↩ Retour au départ
+        </button>
+        <button type="button" onclick="nextMission()" class="btn-pop bg-sunny text-ink px-2.5 py-1.5 text-xs sm:text-sm">
+          🔄 Autre trajet
+        </button>
+        <button type="button" id="grandmaBtn" onclick="toggleGrandmaSpeech()" class="btn-pop bg-amber-100 text-ink px-2.5 py-1.5 text-xs sm:text-sm" aria-label="Grand-mère" title="Grand-mère">
+          👵
+        </button>
+        <button type="button" onclick="toggleToolbox()" class="btn-pop bg-mint text-ink px-2.5 py-1.5 text-xs sm:text-sm">
+          🧰 Boîte à outils directions
+        </button>
+      </div>
+
+    </div>
+  </header>
+
+  <!-- ZONE PRINCIPALE ÉPURÉE -->
+  <main class="flex-1 max-w-[1400px] w-full mx-auto px-2.5 sm:px-4 py-3 grid grid-cols-1 lg:grid-cols-12 gap-3 items-start">
+
+    <!-- COLONNE GAUCHE (7 cols) : CONSIGNE + CARTE DE SARLAT -->
+    <section class="lg:col-span-7 flex flex-col gap-2.5">
+
+      <!-- Consigne juste au-dessus de la carte -->
+      <div class="pop-card px-3.5 py-2.5 bg-sunny/30">
+        <p id="mapTopInstruction" class="text-xs sm:text-sm font-extrabold text-ink leading-snug">
+          Chargement du parcours...
+        </p>
+      </div>
+
+      <!-- Carte 2D interactive -->
+      <div class="pop-card p-2 bg-white">
+        <div id="mapWrapper" class="relative w-full rounded-xl overflow-hidden border-2 border-ink bg-[#DCEAC5] select-none">
+          <canvas id="sarlatCanvas" class="block w-full cursor-pointer"></canvas>
+
+          <!-- Bulle de dialogue de la grand-mère au clic -->
+          <div id="grandmaBubble" class="hidden absolute top-2 right-2 max-w-[260px] bg-white border-2 border-ink rounded-xl p-2.5 shadow-[3px_3px_0px_#1E293B] z-20 animate-modal">
+            <div class="flex items-start justify-between gap-2">
+              <p class="text-xs font-extrabold text-ink leading-snug">
+                👵 «&nbsp;J'ai perdu mon chat&nbsp;! Où est mon chat&nbsp;?&nbsp;»
+              </p>
+              <button type="button" onclick="closeGrandmaSpeech()" class="text-slate-400 hover:text-ink font-extrabold text-xs px-1">✕</button>
+            </div>
+          </div>
+
+          <!-- Infobulle discrète au clic sur un bâtiment ou un repère -->
+          <div id="inspectorCard" class="hidden absolute bottom-2 left-2 right-2 sm:right-auto sm:max-w-xs bg-white/95 backdrop-blur border-2 border-ink rounded-xl p-2.5 shadow-[3px_3px_0px_#1E293B] z-10 animate-modal">
+            <div class="flex items-start justify-between gap-2">
+              <div class="flex items-center gap-1.5">
+                <span id="inspIcon" class="text-xl">🏛️</span>
+                <div>
+                  <h4 id="inspName" class="font-bold text-sm text-ink leading-tight">Le musée</h4>
+                  <span id="inspStreet" class="text-[11px] font-extrabold text-coral block">Entrée : Rue des Consuls</span>
+                </div>
+              </div>
+              <button type="button" onclick="closeInspector()" class="text-slate-400 hover:text-ink font-extrabold text-sm px-1">✕</button>
+            </div>
+            <p id="inspRelation" class="text-xs text-slate-700 font-semibold mt-1 leading-snug"></p>
+          </div>
+        </div>
+      </div>
+
+    </section>
+
+    <!-- COLONNE DROITE (5 cols) : CONTRÔLES DU MODE ACTIF -->
+    <section class="lg:col-span-5 flex flex-col gap-2.5">
+
+      <!-- =============================================================== -->
+      <!-- MODE 1 : SE DÉPLACER                                            -->
+      <!-- =============================================================== -->
+      <div id="panelMode1" class="pop-card p-3.5 flex flex-col gap-3">
+
+        <!-- Boutons de déplacement -->
+        <div class="flex items-center justify-center py-1">
+          <div class="grid grid-cols-3 gap-1.5 w-44">
+            <div></div>
+            <button type="button" onclick="moveStep('FORWARD')" class="btn-pop bg-mint text-ink py-2 text-xs font-bold">
+              ⬆️ Avancer
+            </button>
+            <div></div>
+            <button type="button" onclick="turnFrog('LEFT')" class="btn-pop bg-sunny text-ink py-2 text-xs font-bold">
+              ↰ Gauche
+            </button>
+            <button type="button" onclick="moveStep('BACKWARD')" class="btn-pop bg-white text-ink py-2 text-xs font-bold">
+              ⬇️ Reculer
+            </button>
+            <button type="button" onclick="turnFrog('RIGHT')" class="btn-pop bg-sunny text-ink py-2 text-xs font-bold">
+              ↱ Droite
+            </button>
+          </div>
+        </div>
+
+        <!-- Question finale : Où es-tu arrivé ? -->
+        <div class="flex flex-col gap-2 pt-2 border-t-2 border-dashed border-slate-200">
+          <label for="m1SelectArrival" class="font-display font-bold text-sm text-ink">
+            🎯 Où es-tu arrivé&nbsp;?
+          </label>
+          <div class="flex gap-1.5">
+            <select id="m1SelectArrival" class="select-mini flex-1 py-2 text-xs sm:text-sm">
+              <option value="">— Choisis le lieu d'arrivée —</option>
+            </select>
+            <button type="button" onclick="validateMode1()" class="btn-pop bg-coral text-white px-3.5 py-2 text-xs sm:text-sm shrink-0">
+              Valider ✅
+            </button>
+          </div>
+        </div>
+
+        <div id="m1Feedback" class="hidden rounded-lg border-2 border-ink p-2.5 text-xs font-bold leading-snug"></div>
+      </div>
+
+      <!-- =============================================================== -->
+      <!-- MODE 2 : GUIDER (SANS OPTION "ARRÊTE-TOI")                      -->
+      <!-- =============================================================== -->
+      <div id="panelMode2" class="hidden pop-card p-3 flex flex-col gap-2.5">
+
+        <!-- Bascule Console de boutons / Rédaction libre -->
+        <div class="grid grid-cols-2 gap-1 bg-cream border-2 border-ink rounded-lg p-1">
+          <button type="button" id="subBtnConsole" onclick="setSubMode2('console')" class="py-1 px-2 rounded font-display font-bold text-xs bg-ocean text-white">
+            Boutons d'indications
+          </button>
+          <button type="button" id="subBtnFree" onclick="setSubMode2('free')" class="py-1 px-2 rounded font-display font-bold text-xs text-ink">
+            Rédaction libre
+          </button>
+        </div>
+
+        <!-- CONSOLE COMPACTE DE PETITS BOUTONS -->
+        <div id="m2ConsoleBox" class="flex flex-col gap-2">
+          <div class="bg-cream border-2 border-ink rounded-lg p-2 flex flex-col gap-1.5">
+
+            <!-- Verbe + Directions de base -->
+            <div class="flex flex-wrap items-center gap-1">
+              <select id="verbSel" class="select-mini bg-white">
+                <option value="Va">Va</option>
+                <option value="Prends">Prends</option>
+              </select>
+              <button type="button" onclick="addCmdStraight()" class="btn-mini bg-mint/50 text-ink">
+                ⬆️ tout droit
+              </button>
+              <button type="button" onclick="addCmdTurn('left')" class="btn-mini bg-sunny/70 text-ink">
+                ⬅️ à gauche
+              </button>
+              <button type="button" onclick="addCmdTurn('right')" class="btn-mini bg-sunny/70 text-ink">
+                ➡️ à droite
+              </button>
+              <button type="button" onclick="addCmdNextInter('left')" class="btn-mini bg-sunny text-ink">
+                ↰ à gauche à la prochaine intersection
+              </button>
+              <button type="button" onclick="addCmdNextInter('right')" class="btn-mini bg-sunny text-ink">
+                ↱ à droite à la prochaine intersection
+              </button>
+            </div>
+
+            <!-- 1re / 2e / 3e rue -->
+            <div class="flex flex-wrap items-center gap-1 pt-1 border-t border-dashed border-slate-300">
+              <select id="ordSel" class="select-mini">
+                <option value="1">la 1re rue</option>
+                <option value="2">la 2e rue</option>
+                <option value="3">la 3e rue</option>
+              </select>
+              <button type="button" onclick="addCmdOrdinal('left')" class="btn-mini bg-amber-200 text-ink">
+                ⬅️ à gauche
+              </button>
+              <button type="button" onclick="addCmdOrdinal('right')" class="btn-mini bg-amber-200 text-ink">
+                ➡️ à droite
+              </button>
+            </div>
+
+            <!-- Prendre la rue [Nom] -->
+            <div class="flex flex-wrap items-center gap-1 pt-1 border-t border-dashed border-slate-300">
+              <select id="streetSel" class="select-mini flex-1 min-w-[135px]"></select>
+              <button type="button" onclick="addCmdStreet()" class="btn-mini bg-sky-200 text-ink">
+                Prendre cette rue
+              </button>
+            </div>
+
+            <!-- Jusqu'à / Avant / Après / En face de + Lieu/Repère -->
+            <div class="flex flex-wrap items-center gap-1 pt-1 border-t border-dashed border-slate-300">
+              <select id="spatialSel" class="select-mini bg-rose-50">
+                <option value="jusqua">jusqu'à / jusqu'au</option>
+                <option value="avant">avant</option>
+                <option value="apres">après</option>
+                <option value="enface">en face de / du</option>
+              </select>
+              <select id="targetSel" class="select-mini flex-1 min-w-[125px]"></select>
+              <button type="button" onclick="addCmdSpatial()" class="btn-mini bg-coral text-white">
+                + Ajouter
+              </button>
+            </div>
+          </div>
+
+          <!-- Étapes programmées -->
+          <div class="bg-white border-2 border-ink rounded-lg p-2">
+            <div class="flex items-center justify-between mb-1">
+              <span class="text-[11px] font-extrabold uppercase text-slate-500">Itinéraire :</span>
+              <button type="button" onclick="clearCmds()" class="text-[11px] font-extrabold text-coral hover:underline">
+                Effacer
+              </button>
+            </div>
+            <div id="cmdListBox" class="flex flex-wrap gap-1 min-h-[38px] max-h-[90px] overflow-y-auto items-start">
+              <span class="text-xs text-slate-400 italic">Compose l'itinéraire avec les boutons...</span>
+            </div>
+          </div>
+
+          <button type="button" onclick="executeButtonRoute()" class="btn-pop bg-coral text-white py-2 px-4 text-sm w-full">
+            ▶ Guider Jean-Michel
+          </button>
+        </div>
+
+        <!-- RÉDACTION LIBRE -->
+        <div id="m2FreeBox" class="hidden flex-col gap-2">
+          <textarea id="freeRouteInput" rows="3" class="w-full border-2 border-ink rounded-lg p-2.5 text-xs sm:text-sm font-bold bg-white focus:outline-none focus:border-ocean" placeholder="Ex : Va tout droit, traverse le pont, prends la 2e rue à droite (Rue de la République) jusqu'à la poste."></textarea>
+          <button type="button" onclick="executeFreeRoute()" class="btn-pop bg-coral text-white py-2 px-4 text-sm w-full">
+            ▶ Guider Jean-Michel
+          </button>
+        </div>
+
+        <div id="m2Feedback" class="hidden rounded-lg border-2 border-ink p-2.5 text-xs font-bold leading-snug"></div>
+      </div>
+
+    </section>
+  </main>
+
+  <!-- =================================================================== -->
+  <!-- BOÎTE À OUTILS DIRECTIONS (TIROIR LATÉRAL)                          -->
+  <!-- =================================================================== -->
+  <div id="toolboxOverlay" onclick="toggleToolbox()" class="hidden fixed inset-0 bg-ink/45 backdrop-blur-xs z-40"></div>
+  <aside id="toolboxDrawer" class="fixed top-0 right-0 h-full w-full max-w-md bg-cream border-l-4 border-ink z-50 transform translate-x-full transition-transform duration-300 flex flex-col shadow-2xl">
+    <div class="p-3.5 bg-mint text-ink flex items-center justify-between" style="border-bottom: 3px solid #1E293B;">
+      <h3 class="font-bold text-lg">🧰 Boîte à outils directions</h3>
+      <button type="button" onclick="toggleToolbox()" class="btn-mini bg-white text-ink">Fermer ✕</button>
+    </div>
+
+    <div class="p-4 overflow-y-auto flex-1 space-y-4 text-xs font-bold">
+      <div>
+        <h4 class="font-bold text-sm text-coral uppercase mb-2">1. Verbes et déplacements</h4>
+        <div class="grid grid-cols-1 gap-1.5">
+          <div class="bg-white border-2 border-ink rounded-lg p-2">⬆️ <strong>Va tout droit / Continue tout droit :</strong> avancer sans tourner</div>
+          <div class="bg-white border-2 border-ink rounded-lg p-2">⬅️ <strong>Tourne à gauche / ➡️ Tourne à droite :</strong> pivoter selon l'orientation de la grenouille</div>
+          <div class="bg-white border-2 border-ink rounded-lg p-2">🔀 <strong>Prends la 1re / 2e / 3e rue à gauche / à droite :</strong> compter les intersections</div>
+          <div class="bg-white border-2 border-ink rounded-lg p-2">🌉 <strong>Traverse le pont :</strong> franchir la rivière</div>
+          <div class="bg-white border-2 border-ink rounded-lg p-2">🛣️ <strong>Prends la Rue Moustache :</strong> s'engager dans la rue nommée</div>
+        </div>
+      </div>
+
+      <div>
+        <h4 class="font-bold text-sm text-coral uppercase mb-2">2. Prépositions de lieu</h4>
+        <div class="grid grid-cols-2 gap-1.5">
+          <div class="bg-white border-2 border-ink rounded-lg p-2">⬅️ <strong>À gauche de</strong></div>
+          <div class="bg-white border-2 border-ink rounded-lg p-2">➡️ <strong>À droite de</strong></div>
+          <div class="bg-white border-2 border-ink rounded-lg p-2">⬆️ <strong>Tout droit</strong></div>
+          <div class="bg-white border-2 border-ink rounded-lg p-2">🏘️ <strong>À côté de</strong></div>
+          <div class="bg-white border-2 border-ink rounded-lg p-2">👀 <strong>En face de</strong></div>
+          <div class="bg-white border-2 border-ink rounded-lg p-2">↔️ <strong>Devant / Derrière</strong></div>
+          <div class="bg-white border-2 border-ink rounded-lg p-2">🥪 <strong>Entre … et …</strong></div>
+          <div class="bg-white border-2 border-ink rounded-lg p-2">📏 <strong>Près de / Loin de</strong></div>
+          <div class="bg-white border-2 border-ink rounded-lg p-2 col-span-2">🐱 <strong>Dans / Sur / Sous</strong></div>
+        </div>
+      </div>
+
+      <div>
+        <h4 class="font-bold text-sm text-coral uppercase mb-2">3. Repérer un lieu sur le plan</h4>
+        <div id="toolboxPlacesGrid" class="grid grid-cols-2 gap-1"></div>
+      </div>
+    </div>
+  </aside>
+
+  <!-- =================================================================== -->
+  <!-- MODALE BONUS DU CHAT : "OÙ EST LE CHAT ?" (DANS / SUR / SOUS...)    -->
+  <!-- =================================================================== -->
+  <div id="catModal" class="hidden fixed inset-0 bg-ink/65 backdrop-blur-xs z-50 flex items-center justify-center p-3">
+    <div class="pop-card max-w-md w-full bg-cream p-4 sm:p-5 animate-modal">
+      <span class="bg-mint border-2 border-ink text-ink text-[11px] font-extrabold px-2.5 py-0.5 rounded-full uppercase inline-block mb-2">
+        🎉 Bravo ! Question finale
+      </span>
+
+      <h3 class="text-lg sm:text-xl font-bold text-ink mb-2">
+        Où est le chat&nbsp;? 🐱
+      </h3>
+
+      <div id="catIllustration" class="w-full h-44 bg-white border-2 border-ink rounded-xl overflow-hidden mb-3 flex items-center justify-center"></div>
+
+      <div class="bg-sunny/40 border-2 border-ink rounded-lg p-2.5 mb-2.5 text-center">
+        <p id="catPrompt" class="font-display font-bold text-base text-ink">
+          Le chat est ______ le banc.
+        </p>
+      </div>
+
+      <div id="catOptions" class="grid grid-cols-3 gap-1.5 mb-2.5"></div>
+
+      <div id="catFeedback" class="hidden rounded-lg border-2 border-ink p-2 text-xs font-bold mb-2.5 text-center"></div>
+
+      <button type="button" onclick="closeCatModal()" class="btn-pop bg-ocean text-white py-2 px-4 text-sm w-full">
+        Parcours suivant ➡️
+      </button>
+    </div>
+  </div>
+
+  <!-- =================================================================== -->
+  <!-- LOGIQUE DE LA CARTE, DES TRONÇONS SUPPRIMÉS, DE LA RIVIÈRE & DU JEU -->
+  <!-- =================================================================== -->
+  <script>
+    /**
+     * GRILLE 13 COLONNES (x: 0..12) x 11 LIGNES (y: 0..10)
+     *
+     * AXES VERTICAUX (RUES) :
+     *   x = 2  : Avenue de la Boétie
+     *   x = 5  : Rue Voltaire
+     *   x = 8  : Allée des Tilleuls
+     *   x = 11 : Rue de la Salamandre
+     *
+     * AXES HORIZONTAUX (RUES) :
+     *   y = 1  : Rue des Consuls (continue de x=0 à x=12)
+     *   y = 3  : Rue du Marché
+     *            -> TRONÇON SUPPRIMÉ entre l'Avenue de la Boétie (x=2) et la Rue Voltaire (x=5),
+     *               aux cases x=3 et x=4 (remplacé par un espace vert).
+     *   y = 5  : LA RIVIÈRE traverse toute la largeur de la carte !
+     *            -> PONTS praticables aux intersections avec :
+     *               - Avenue de la Boétie (x=2, y=5)
+     *               - Rue Voltaire (x=5, y=5) -> "Le Pont" principal
+     *               - Rue de la Salamandre (x=11, y=5)
+     *            -> Les autres cases de la rivière (y=5, hors ponts) font tomber la grenouille dans l'eau
+     *               et la renvoient automatiquement au départ.
+     *   y = 7  : Rue de la République
+     *            -> TRONÇON SUPPRIMÉ entre la Rue Voltaire/du Marché (x=5) et l'Allée des Tilleuls (x=8),
+     *               aux cases x=6 et x=7 (remplacé par un espace vert).
+     *   y = 9  : Rue Moustache (continue de x=0 à x=12)
+     */
+    const COLS = 13;
+    const ROWS = 11;
+
+    const H_STREETS = [
+      { y: 1, name: 'Rue des Consuls' },
+      { y: 3, name: 'Rue du Marché' },
+      { y: 7, name: 'Rue de la République' },
+      { y: 9, name: 'Rue Moustache' }
+    ];
+
+    const V_STREETS = [
+      { x: 2, name: 'Avenue de la Boétie' },
+      { x: 5, name: 'Rue Voltaire' },
+      { x: 8, name: 'Allée des Tilleuls' },
+      { x: 11, name: 'Rue de la Salamandre' }
+    ];
+
+    const ALL_STREET_NAMES = [
+      ...H_STREETS.map(s => s.name),
+      ...V_STREETS.map(s => s.name)
+    ];
+
+    function isRiver(x, y) {
+      return y === 5 && x >= 0 && x < COLS;
+    }
+
+    function isBridge(x, y) {
+      return y === 5 && (x === 2 || x === 5 || x === 11);
+    }
+
+    function isWaterHazard(x, y) {
+      return isRiver(x, y) && !isBridge(x, y);
+    }
+
+    function isStreet(x, y) {
+      if (x < 0 || x >= COLS || y < 0 || y >= ROWS) return false;
+
+      // Rivière : praticable uniquement sur les ponts (les autres cases d'eau font tomber)
+      if (y === 5) return isBridge(x, y);
+
+      // Axes verticaux continus (hors rivière sans pont)
+      if (x === 2 || x === 5 || x === 8 || x === 11) return true;
+
+      // Rue des Consuls (y = 1)
+      if (y === 1) return true;
+
+      // Rue du Marché (y = 3) : tronçon supprimé entre Avenue de la Boétie (x=2) et Rue Voltaire (x=5)
+      if (y === 3) {
+        if (x === 3 || x === 4) return false;
+        return true;
+      }
+
+      // Rue de la République (y = 7) : tronçon supprimé entre Rue Voltaire (x=5) et Allée des Tilleuls (x=8)
+      if (y === 7) {
+        if (x === 6 || x === 7) return false;
+        return true;
+      }
+
+      // Rue Moustache (y = 9)
+      if (y === 9) return true;
+
+      return false;
+    }
+
+    function isIntersection(x, y) {
+      if (!isStreet(x, y) || y === 5) return false;
+      let branches = 0;
+      if (isStreet(x + 1, y)) branches++;
+      if (isStreet(x - 1, y)) branches++;
+      if (isStreet(x, y + 1)) branches++;
+      if (isStreet(x, y - 1)) branches++;
+      return branches >= 3;
+    }
+
+    function getStreetNamesAt(x, y) {
+      if (!isStreet(x, y)) return [];
+      const res = [];
+      const h = H_STREETS.find(s => s.y === y);
+      const v = V_STREETS.find(s => s.x === x);
+      if (h) res.push(h.name);
+      if (v) res.push(v.name);
+      return res;
+    }
+
+    // LES 18 LIEUX RÉPARTIS DE FAÇON HOMOGÈNE SUR TOUTE LA CARTE
+    const PLACES = [
+      // === HAUT / ZONE 1 (y = 0 et y = 2) ===
+      {
+        id: 'gare', name: 'la gare', label: 'Gare', au: 'à la gare', du: 'de la gare', icon: '🚂', color: '#93C5FD',
+        bx: 1, by: 0, doorSide: 'BOTTOM', doorX: 1, doorY: 1,
+        streetName: 'Rue des Consuls',
+        relation: "Sur la Rue des Consuls, juste à côté de l'hôtel."
+      },
+      {
+        id: 'hotel', name: "l'hôtel", label: 'Hôtel', au: "à l'hôtel", du: "de l'hôtel", icon: '🏨', color: '#FDBA74',
+        bx: 3, by: 0, doorSide: 'BOTTOM', doorX: 3, doorY: 1,
+        streetName: 'Rue des Consuls',
+        relation: "Sur la Rue des Consuls, entre la gare et le musée."
+      },
+      {
+        id: 'musee', name: 'le musée', label: 'Musée', au: 'au musée', du: 'du musée', icon: '🏛️', color: '#E9D5FF',
+        bx: 6, by: 0, doorSide: 'BOTTOM', doorX: 6, doorY: 1,
+        streetName: 'Rue des Consuls',
+        relation: "Sur la Rue des Consuls, entre l'hôtel et la poste."
+      },
+      {
+        id: 'poste', name: 'la poste', label: 'Poste', au: 'à la poste', du: 'de la poste', icon: '📮', color: '#FACC15',
+        bx: 9, by: 0, doorSide: 'BOTTOM', doorX: 9, doorY: 1,
+        streetName: 'Rue des Consuls',
+        relation: "Sur la Rue des Consuls, à côté du musée."
+      },
+      {
+        id: 'hopital', name: "l'hôpital", label: 'Hôpital', au: "à l'hôpital", du: "de l'hôpital", icon: '🏥', color: '#FCA5A5',
+        bx: 1, by: 2, doorSide: 'RIGHT', doorX: 2, doorY: 2,
+        streetName: 'Avenue de la Boétie',
+        relation: "Entrée sur l'Avenue de la Boétie, en face de la boulangerie."
+      },
+      {
+        id: 'boulangerie', name: 'la boulangerie', label: 'Boulangerie', au: 'à la boulangerie', du: 'de la boulangerie', icon: '🥐', color: '#FDE047',
+        bx: 3, by: 2, doorSide: 'LEFT', doorX: 2, doorY: 2,
+        streetName: 'Avenue de la Boétie',
+        relation: "Entrée sur l'Avenue de la Boétie, en face de l'hôpital."
+      },
+      {
+        id: 'banque', name: 'la banque', label: 'Banque', au: 'à la banque', du: 'de la banque', icon: '🏦', color: '#A5B4FC',
+        bx: 6, by: 2, doorSide: 'BOTTOM', doorX: 6, doorY: 3,
+        streetName: 'Rue du Marché',
+        relation: "Sur la Rue du Marché, en face du marché."
+      },
+      {
+        id: 'metro', name: 'la station de métro', label: 'Métro', au: 'à la station de métro', du: 'de la station de métro', icon: '🚇', color: '#67E8F9',
+        bx: 10, by: 2, doorSide: 'BOTTOM', doorX: 10, doorY: 3,
+        streetName: 'Rue du Marché',
+        relation: "Sur la Rue du Marché, en face du café."
+      },
+
+      // === MILIEU SUPÉRIEUR (y = 4, au bord de la rivière) ===
+      {
+        id: 'parc', name: 'le parc', label: 'Parc', au: 'au parc', du: 'du parc', icon: '🌳', color: '#4ADE80',
+        bx: 1, by: 4, doorSide: 'TOP', doorX: 1, doorY: 3,
+        streetName: 'Rue du Marché',
+        relation: "Sur la Rue du Marché, au bord de la rivière."
+      },
+      {
+        id: 'marche', name: 'le marché', label: 'Marché', au: 'au marché', du: 'du marché', icon: '🧺', color: '#6EE7B7',
+        bx: 6, by: 4, doorSide: 'TOP', doorX: 6, doorY: 3,
+        streetName: 'Rue du Marché',
+        relation: "Sur la Rue du Marché, en face de la banque."
+      },
+      {
+        id: 'cafe', name: 'le café', label: 'Café', au: 'au café', du: 'du café', icon: '☕', color: '#F59E0B',
+        bx: 10, by: 4, doorSide: 'TOP', doorX: 10, doorY: 3,
+        streetName: 'Rue du Marché',
+        relation: "Sur la Rue du Marché, en face de la station de métro."
+      },
+
+      // === MILIEU INFÉRIEUR (y = 6, après la rivière) ===
+      {
+        id: 'cinema', name: 'le cinéma', label: 'Cinéma', au: 'au cinéma', du: 'du cinéma', icon: '🎬', color: '#C4B5FD',
+        bx: 1, by: 6, doorSide: 'BOTTOM', doorX: 1, doorY: 7,
+        streetName: 'Rue de la République',
+        relation: "Sur la Rue de la République, en face du supermarché."
+      },
+      {
+        id: 'restaurant', name: 'le restaurant', label: 'Restaurant', au: 'au restaurant', du: 'du restaurant', icon: '🍽️', color: '#FDBA74',
+        bx: 4, by: 6, doorSide: 'RIGHT', doorX: 5, doorY: 6,
+        streetName: 'Rue Voltaire',
+        relation: "Entrée sur la Rue Voltaire, juste après le pont."
+      },
+      {
+        id: 'pharmacie', name: 'la pharmacie', label: 'Pharmacie', au: 'à la pharmacie', du: 'de la pharmacie', icon: '⚕️', color: '#86EFAC',
+        bx: 10, by: 6, doorSide: 'BOTTOM', doorX: 10, doorY: 7,
+        streetName: 'Rue de la République',
+        relation: "Sur la Rue de la République, en face de la bibliothèque."
+      },
+
+      // === BAS / ZONE 2 (y = 8 et y = 10) ===
+      {
+        id: 'supermarche', name: 'le supermarché', label: 'Supermarché', au: 'au supermarché', du: 'du supermarché', icon: '🛒', color: '#FDA4AF',
+        bx: 1, by: 8, doorSide: 'TOP', doorX: 1, doorY: 7,
+        streetName: 'Rue de la République',
+        relation: "Sur la Rue de la République, juste en face du cinéma."
+      },
+      {
+        id: 'ecole', name: "l'école", label: 'École', au: "à l'école", du: "de l'école", icon: '🎒', color: '#FDE047',
+        bx: 4, by: 8, doorSide: 'BOTTOM', doorX: 4, doorY: 9,
+        streetName: 'Rue Moustache',
+        relation: "Sur la Rue Moustache, entre le supermarché et la bibliothèque."
+      },
+      {
+        id: 'bibliotheque', name: 'la bibliothèque', label: 'Bibliothèque', au: 'à la bibliothèque', du: 'de la bibliothèque', icon: '📚', color: '#93C5FD',
+        bx: 9, by: 8, doorSide: 'BOTTOM', doorX: 9, doorY: 9,
+        streetName: 'Rue Moustache',
+        relation: "Sur la Rue Moustache, entre l'école et l'université."
+      },
+      {
+        id: 'universite', name: "l'université", label: 'Université', au: "à l'université", du: "de l'université", icon: '🎓', color: '#DDD6FE',
+        bx: 10, by: 10, doorSide: 'TOP', doorX: 10, doorY: 9,
+        streetName: 'Rue Moustache',
+        relation: "Sur la Rue Moustache, à côté de la bibliothèque."
+      }
+    ];
+
+    // REPÈRES URBAINS : la statue, la fontaine, le feu rouge et le banc N'ONT PAS D'ENTRÉE.
+    const LANDMARKS = [
+      {
+        id: 'fontaine', name: 'la fontaine', label: 'Fontaine', au: 'à la fontaine', du: 'de la fontaine', icon: '⛲',
+        bx: 7, by: 2, hasEntry: false, doorX: 7, doorY: 3,
+        streetName: 'Rue du Marché',
+        relation: "Sur la Rue du Marché, juste à côté de la banque (sans entrée)."
+      },
+      {
+        id: 'statue', name: 'la statue', label: 'Statue', au: 'à la statue', du: 'de la statue', icon: '🗿',
+        bx: 7, by: 8, hasEntry: false, doorX: 8, doorY: 8,
+        streetName: 'Allée des Tilleuls',
+        relation: "Sur l'Allée des Tilleuls, près de la bibliothèque (sans entrée)."
+      },
+      {
+        id: 'feu_rouge', name: 'le feu rouge', label: 'Feu rouge', au: 'au feu rouge', du: 'du feu rouge', icon: '🚦',
+        bx: 4, by: 2, hasEntry: false, doorX: 5, doorY: 2,
+        streetName: 'Rue Voltaire',
+        relation: "Sur la Rue Voltaire, entre la Rue des Consuls et la Rue du Marché (sans entrée)."
+      },
+      {
+        id: 'banc', name: 'le banc', label: 'Banc', au: 'au banc', du: 'du banc', icon: '🪑',
+        bx: 3, by: 8, hasEntry: false, doorX: 3, doorY: 9,
+        streetName: 'Rue Moustache',
+        relation: "Sur la Rue Moustache, juste à gauche de l'école (sans entrée)."
+      },
+      {
+        id: 'pont', name: 'le pont', label: 'Pont', au: 'au pont', du: 'du pont', icon: '🌉',
+        bx: 5, by: 5, hasEntry: false, doorSide: 'TOP', doorX: 5, doorY: 5,
+        streetName: 'Rue Voltaire',
+        relation: "Le pont central sur la Rue Voltaire qui permet de traverser la rivière."
+      }
+    ];
+
+    const ALL_ITEMS = [...PLACES, ...LANDMARKS];
+
+    // ÉTAT GLOBAL
+    let mode = 1; // 1 = Se déplacer, 2 = Guider
+    let subMode2 = 'console';
+    let isAnimating = false;
+
+    let frog = {
+      x: 1,
+      y: 1,
+      facing: 'RIGHT' // 'UP' (dos), 'DOWN' (face), 'LEFT' (gauche), 'RIGHT' (droite)
+    };
+
+    let currentM1 = null;
+    let currentM2 = null;
+    let btnCommands = [];
+
+    // =====================================================================
+    // SCÉNARIOS MODE 1 : SE DÉPLACER
+    // RÈGLE ABSOLUE : NE JAMAIS ÉCRIRE LE NOM DU LIEU D'ARRIVÉE DANS L'ÉNONCÉ !
+    // On termine toujours par "Arrête-toi" + un repère relatif (avant, après, en face de, devant, entre...)
+    // =====================================================================
+    const MISSIONS_M1 = [
+      {
+        startId: 'gare',
+        startFacing: 'RIGHT',
+        targetId: 'poste',
+        text: "Départ devant la gare. Va tout droit sur la Rue des Consuls, passe devant l'hôtel et le musée, et arrête-toi après le musée."
+      },
+      {
+        startId: 'gare',
+        startFacing: 'RIGHT',
+        targetId: 'boulangerie',
+        text: "Départ devant la gare. Va tout droit, prends la 1re rue à droite (Avenue de la Boétie) et arrête-toi en face de l'hôpital."
+      },
+      {
+        startId: 'parc',
+        startFacing: 'RIGHT',
+        targetId: 'hopital',
+        text: "Départ devant le parc. Va jusqu'à l'intersection, tourne à gauche dans l'Avenue de la Boétie et arrête-toi avant la gare."
+      },
+      {
+        startId: 'musee',
+        startFacing: 'RIGHT',
+        targetId: 'cafe',
+        text: "Départ devant le musée. Prends la 1re rue à droite (Allée des Tilleuls), puis à la prochaine intersection tourne à gauche (Rue du Marché) et arrête-toi en face de la station de métro."
+      },
+      {
+        startId: 'marche',
+        startFacing: 'LEFT',
+        targetId: 'restaurant',
+        text: "Départ devant le marché. Prends la 1re rue à gauche (Rue Voltaire), traverse le pont et arrête-toi après le pont."
+      },
+      {
+        startId: 'cinema',
+        startFacing: 'RIGHT',
+        targetId: 'ecole',
+        text: "Départ devant le cinéma. Prends la 1re rue à droite (Avenue de la Boétie), puis tourne à gauche dans la Rue Moustache et arrête-toi après le banc."
+      },
+      {
+        startId: 'universite',
+        startFacing: 'LEFT',
+        targetId: 'bibliotheque',
+        text: "Départ devant l'université. Avance tout droit sur la Rue Moustache et arrête-toi avant le banc."
+      },
+      {
+        startId: 'pharmacie',
+        startFacing: 'LEFT',
+        targetId: 'supermarche',
+        text: "Départ devant la pharmacie. Prends la 1re rue à gauche (Allée des Tilleuls), tourne à droite dans la Rue Moustache, prends la 2e rue à droite (Avenue de la Boétie) et arrête-toi en face du cinéma."
+      },
+      {
+        startId: 'banque',
+        startFacing: 'RIGHT',
+        targetId: 'metro',
+        text: "Départ devant la banque. Avance tout droit sur la Rue du Marché, passe la fontaine et arrête-toi en face du café."
+      },
+      {
+        startId: 'ecole',
+        startFacing: 'LEFT',
+        targetId: 'hotel',
+        text: "Départ devant l'école. Prends la 1re rue à droite (Avenue de la Boétie), continue tout droit et traverse le pont, puis prends la 2e rue à droite (Rue des Consuls) et arrête-toi après la gare."
+      }
+    ];
+
+    // =====================================================================
+    // SCÉNARIOS MODE 2 : GUIDER JEAN-MICHEL
+    // =====================================================================
+    const MISSIONS_M2 = [
+      {
+        startId: 'gare',
+        startFacing: 'RIGHT',
+        targetId: 'marche',
+        prompt: "Guide Jean-Michel depuis la gare jusqu'au marché."
+      },
+      {
+        startId: 'marche',
+        startFacing: 'LEFT',
+        targetId: 'restaurant',
+        prompt: "Guide Jean-Michel depuis le marché jusqu'au restaurant (en traversant le pont)."
+      },
+      {
+        startId: 'cinema',
+        startFacing: 'RIGHT',
+        targetId: 'bibliotheque',
+        prompt: "Guide Jean-Michel depuis le cinéma jusqu'à la bibliothèque."
+      },
+      {
+        startId: 'universite',
+        startFacing: 'LEFT',
+        targetId: 'pharmacie',
+        prompt: "Guide Jean-Michel depuis l'université jusqu'à la pharmacie."
+      },
+      {
+        startId: 'poste',
+        startFacing: 'LEFT',
+        targetId: 'hopital',
+        prompt: "Guide Jean-Michel depuis la poste jusqu'à l'hôpital."
+      },
+      {
+        startId: 'supermarche',
+        startFacing: 'RIGHT',
+        targetId: 'cafe',
+        prompt: "Guide Jean-Michel depuis le supermarché jusqu'au café."
+      }
+    ];
+
+    // =====================================================================
+    // DÉFI BONUS FINAL : "OÙ EST LE CHAT ?" (DANS / SUR / SOUS...)
+    // =====================================================================
+    const CAT_SCENES = [
+      {
+        prep: 'sur',
+        sentence: 'Le chat est ______ la table.',
+        options: ['sur', 'sous', 'dans', 'devant', 'derrière', 'à côté de'],
+        type: 'on_table'
+      },
+      {
+        prep: 'sous',
+        sentence: 'Le chat est ______ le banc.',
+        options: ['sous', 'sur', 'dans', 'devant', 'derrière', 'à côté de'],
+        type: 'under_bench'
+      },
+      {
+        prep: 'dans',
+        sentence: 'Le chat est ______ le carton.',
+        options: ['dans', 'sur', 'sous', 'devant', 'derrière', 'à côté de'],
+        type: 'in_box'
+      },
+      {
+        prep: 'derrière',
+        sentence: 'Le chat est ______ la fontaine.',
+        options: ['derrière', 'devant', 'sur', 'sous', 'dans', 'à côté de'],
+        type: 'behind_fountain'
+      },
+      {
+        prep: 'devant',
+        sentence: 'Le chat est ______ la porte.',
+        options: ['devant', 'derrière', 'dans', 'sous', 'sur', 'à côté de'],
+        type: 'front_door'
+      },
+      {
+        prep: 'à côté de',
+        sentence: "Le chat est ______ l'arbre.",
+        options: ['à côté de', 'dans', 'sous', 'sur', 'derrière', 'devant'],
+        type: 'next_tree'
+      }
+    ];
+
+    let activeCat = null;
+    let catDone = false;
+
+    // =====================================================================
+    // INITIALISATION
+    // =====================================================================
+    window.addEventListener('DOMContentLoaded', () => {
+      populateDropdowns();
+      populateToolboxPlaces();
+      resizeCanvas();
+      loadM1();
+      loadM2();
+      setMode(1);
+
+      window.addEventListener('resize', resizeCanvas);
+      window.addEventListener('keydown', handleKeyboard);
+    });
+
+    function cap(str) {
+      return str.charAt(0).toUpperCase() + str.slice(1);
+    }
+
+    function populateDropdowns() {
+      const m1Sel = document.getElementById('m1SelectArrival');
+      const targetSel = document.getElementById('targetSel');
+      const streetSel = document.getElementById('streetSel');
+
+      const sortedPlaces = [...PLACES].sort((a, b) => a.name.localeCompare(b.name, 'fr'));
+      sortedPlaces.forEach(p => {
+        const opt = document.createElement('option');
+        opt.value = p.id;
+        opt.textContent = `${p.icon} ${cap(p.name)}`;
+        m1Sel.appendChild(opt);
+      });
+
+      const sortedAll = [...ALL_ITEMS].sort((a, b) => a.name.localeCompare(b.name, 'fr'));
+      sortedAll.forEach(item => {
+        const opt = document.createElement('option');
+        opt.value = item.id;
+        opt.textContent = `${item.icon} ${item.name}`;
+        targetSel.appendChild(opt);
+      });
+
+      ALL_STREET_NAMES.forEach(st => {
+        const opt = document.createElement('option');
+        opt.value = st;
+        opt.textContent = st;
+        streetSel.appendChild(opt);
+      });
+    }
+
+    function populateToolboxPlaces() {
+      const grid = document.getElementById('toolboxPlacesGrid');
+      PLACES.forEach(p => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'bg-white border border-ink rounded-lg px-2 py-1 text-left hover:bg-sunny/40 flex items-center gap-1.5 truncate';
+        btn.innerHTML = `<span>${p.icon}</span><span class="truncate">${cap(p.name)}</span>`;
+        btn.onclick = () => {
+          toggleToolbox();
+          showInspector(p);
+        };
+        grid.appendChild(btn);
+      });
+    }
+
+    // =====================================================================
+    // DESSIN DE LA CARTE 2D SUR CANVAS
+    // =====================================================================
+    const canvas = document.getElementById('sarlatCanvas');
+    const ctx = canvas.getContext('2d');
+    let cw = 52;
+    let ch = 46;
+
+    function resizeCanvas() {
+      const wrap = document.getElementById('mapWrapper');
+      const width = wrap.clientWidth;
+      const height = Math.round(width * 0.8);
+      const dpr = window.devicePixelRatio || 1;
+
+      canvas.width = width * dpr;
+      canvas.height = height * dpr;
+      canvas.style.height = `${height}px`;
+
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      cw = width / COLS;
+      ch = height / ROWS;
+      drawMap();
+    }
+
+    function drawMap() {
+      const W = canvas.width / (window.devicePixelRatio || 1);
+      const H = canvas.height / (window.devicePixelRatio || 1);
+      ctx.clearRect(0, 0, W, H);
+
+      // 1. Fond vert doux homogène
+      ctx.fillStyle = '#DCEAC5';
+      ctx.fillRect(0, 0, W, H);
+
+      // 2. La rivière (ligne y = 5)
+      const ry = 5 * ch;
+      ctx.fillStyle = '#60A5FA';
+      ctx.fillRect(0, ry, W, ch);
+
+      // Vagues légères sur la rivière
+      ctx.strokeStyle = '#DBEAFE';
+      ctx.lineWidth = 2;
+      for (let wx = 12; wx < W - 20; wx += 44) {
+        ctx.beginPath();
+        ctx.moveTo(wx, ry + ch * 0.35);
+        ctx.quadraticCurveTo(wx + 10, ry + ch * 0.25, wx + 20, ry + ch * 0.35);
+        ctx.moveTo(wx + 8, ry + ch * 0.7);
+        ctx.quadraticCurveTo(wx + 18, ry + ch * 0.6, wx + 28, ry + ch * 0.7);
+        ctx.stroke();
+      }
+
+      // 3. Rues praticables + Ponts
+      for (let y = 0; y < ROWS; y++) {
+        for (let x = 0; x < COLS; x++) {
+          const px = x * cw;
+          const py = y * ch;
+
+          if (isBridge(x, y)) {
+            // Pont en pierre dorée au-dessus de la rivière
+            ctx.fillStyle = '#FDE68A';
+            ctx.fillRect(px + 2, py - 2, cw - 4, ch + 4);
+            ctx.strokeStyle = '#1E293B';
+            ctx.lineWidth = 2.5;
+            ctx.beginPath();
+            ctx.moveTo(px + 2, py - 2);
+            ctx.lineTo(px + 2, py + ch + 2);
+            ctx.moveTo(px + cw - 2, py - 2);
+            ctx.lineTo(px + cw - 2, py + ch + 2);
+            ctx.stroke();
+          } else if (isStreet(x, y)) {
+            ctx.fillStyle = '#FFFDF7';
+            ctx.fillRect(px, py, cw, ch);
+            ctx.strokeStyle = '#E2E8F0';
+            ctx.lineWidth = 1;
+            ctx.strokeRect(px + 0.5, py + 0.5, cw - 1, ch - 1);
+          }
+        }
+      }
+
+      // Indication visuelle claire des deux tronçons supprimés (petits jardins/arbres)
+      drawBlockedSegmentDecor(3, 3);
+      drawBlockedSegmentDecor(4, 3);
+      drawBlockedSegmentDecor(6, 7);
+      drawBlockedSegmentDecor(7, 7);
+
+      // 4. Noms des rues
+      drawStreetNames();
+
+      // 5. Les 18 bâtiments avec orientation (auvent rouge d'entrée) + grand logo
+      PLACES.forEach(p => drawPlace(p));
+
+      // 6. Les repères urbains (fontaine, statue, feu rouge, banc, kiosque)
+      LANDMARKS.filter(l => l.id !== 'pont').forEach(lm => drawLandmark(lm));
+
+      // 7. Repère départ (et cible en Mode 2 uniquement)
+      drawHighlights();
+
+      // 8. Jean-Michel la Grenouille (4 orientations)
+      drawFrogCharacter();
+    }
+
+    function drawBlockedSegmentDecor(gx, gy) {
+      const cx = gx * cw + cw / 2;
+      const cy = gy * ch + ch / 2;
+      ctx.save();
+      ctx.fillStyle = '#A7F3D0';
+      ctx.strokeStyle = '#059669';
+      ctx.lineWidth = 1.5;
+      ctx.beginPath();
+      ctx.arc(cx, cy, Math.min(cw, ch) * 0.26, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+      ctx.restore();
+    }
+
+    function drawStreetNames() {
+      ctx.save();
+      const fSize = Math.max(8, Math.round(cw * 0.17));
+      ctx.font = `800 ${fSize}px Nunito, sans-serif`;
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+
+      // Rues horizontales
+      const hPositions = [
+        { y: 1, cols: [1, 9], name: 'Rue des Consuls' },
+        { y: 3, cols: [1, 9], name: 'Rue du Marché' },
+        { y: 7, cols: [1, 10], name: 'Rue de la République' },
+        { y: 9, cols: [3, 9], name: 'Rue Moustache' }
+      ];
+
+      hPositions.forEach(item => {
+        const yPos = item.y * ch + ch * 0.5;
+        item.cols.forEach(c => {
+          const xPos = c * cw + cw * 0.5;
+          const tw = ctx.measureText(item.name).width + 6;
+          ctx.fillStyle = 'rgba(255, 253, 247, 0.9)';
+          ctx.fillRect(xPos - tw / 2, yPos - fSize * 0.65, tw, fSize * 1.3);
+          ctx.fillStyle = '#334155';
+          ctx.fillText(item.name, xPos, yPos);
+        });
+      });
+
+      // Rues verticales
+      const vPositions = [
+        { x: 2, rows: [4, 8], name: 'Avenue de la Boétie' },
+        { x: 5, rows: [2, 8], name: 'Rue Voltaire' },
+        { x: 8, rows: [2, 6], name: 'Allée des Tilleuls' },
+        { x: 11, rows: [2, 8], name: 'Rue de la Salamandre' }
+      ];
+
+      vPositions.forEach(item => {
+        const xPos = item.x * cw + cw * 0.5;
+        item.rows.forEach(r => {
+          const yPos = r * ch + ch * 0.5;
+          ctx.save();
+          ctx.translate(xPos, yPos);
+          ctx.rotate(-Math.PI / 2);
+          const tw = ctx.measureText(item.name).width + 6;
+          ctx.fillStyle = 'rgba(255, 253, 247, 0.9)';
+          ctx.fillRect(-tw / 2, -fSize * 0.65, tw, fSize * 1.3);
+          ctx.fillStyle = '#334155';
+          ctx.fillText(item.name, 0, 0);
+          ctx.restore();
+        });
+      });
+
+      ctx.restore();
+    }
+
+    function drawPlace(p) {
+      const padX = cw * 0.06;
+      const padY = ch * 0.06;
+      const bx = p.bx * cw + padX;
+      const by = p.by * ch + padY;
+      const bw = cw - padX * 2;
+      const bh = ch - padY * 2;
+
+      // Ombre
+      ctx.fillStyle = 'rgba(30, 41, 59, 0.22)';
+      roundRect(ctx, bx + 2.5, by + 2.5, bw, bh, 7, true, false);
+
+      // Corps du bâtiment
+      ctx.fillStyle = p.color;
+      roundRect(ctx, bx, by, bw, bh, 7, true, true);
+
+      // Auvent rouge indiquant le côté exact de l'entrée
+      drawAwning(bx, by, bw, bh, p.doorSide);
+
+      // Grand logo très lisible
+      const iconSize = Math.max(16, Math.round(Math.min(cw, ch) * 0.44));
+      // Nom du bâtiment ajusté dynamiquement pour rentrer proprement dans l'étiquette
+      const label = p.label;
+      let fSize = Math.max(7.5, Math.round(cw * 0.165));
+      ctx.font = `800 ${fSize}px Nunito, sans-serif`;
+      const maxLabelW = bw - 6;
+      while (ctx.measureText(label).width > maxLabelW && fSize > 6.5) {
+        fSize -= 0.5;
+        ctx.font = `800 ${fSize}px Nunito, sans-serif`;
+      }
+
+      const pillW = Math.min(bw - 2, ctx.measureText(label).width + 8);
+      const pillH = fSize + 4;
+      const pillX = bx + bw / 2 - pillW / 2;
+      const pillY = by + bh - pillH - 1.5;
+
+      ctx.fillStyle = '#FFFFFF';
+      ctx.strokeStyle = '#1E293B';
+      ctx.lineWidth = 1.3;
+      roundRect(ctx, pillX, pillY, pillW, pillH, 4, true, true);
+
+      ctx.fillStyle = '#1E293B';
+      ctx.fillText(label, bx + bw / 2, pillY + pillH / 2 + 0.5);
+    }
+
+    function drawLandmark(lm) {
+      const cx = lm.bx * cw + cw / 2;
+      const cy = lm.by * ch + ch / 2;
+      const r = Math.min(cw, ch) * 0.34;
+
+      ctx.fillStyle = '#FFFFFF';
+      ctx.strokeStyle = '#1E293B';
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.arc(cx, cy - 2, r, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+
+      // RÈGLE : la statue, la fontaine, le feu rouge et le banc n'ont pas d'entrée.
+      if (lm.hasEntry && lm.doorSide) {
+        drawAwning(lm.bx * cw + 4, lm.by * ch + 4, cw - 8, ch - 8, lm.doorSide);
+      }
+
+      const iconSize = Math.max(14, Math.round(Math.min(cw, ch) * 0.36));
+      ctx.font = `${iconSize}px sans-serif`;
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText(lm.icon, cx, cy - 3);
+
+      const short = lm.label;
+      let fSize = Math.max(7, Math.round(cw * 0.145));
+      ctx.font = `800 ${fSize}px Nunito, sans-serif`;
+      while (ctx.measureText(short).width > cw - 6 && fSize > 6) {
+        fSize -= 0.5;
+        ctx.font = `800 ${fSize}px Nunito, sans-serif`;
+      }
+
+      const pillW = Math.min(cw - 2, ctx.measureText(short).width + 6);
+      const pillH = fSize + 3.5;
+      const pillX = cx - pillW / 2;
+      const pillY = lm.by * ch + ch - pillH - 1.5;
+
+      ctx.fillStyle = '#FFFFFF';
+      ctx.strokeStyle = '#1E293B';
+      ctx.lineWidth = 1.2;
+      roundRect(ctx, pillX, pillY, pillW, pillH, 3.5, true, true);
+
+      ctx.fillStyle = '#1E293B';
+      ctx.fillText(short, cx, pillY + pillH / 2 + 0.5);
+    }
+
+    function drawAwning(bx, by, bw, bh, side) {
+      ctx.save();
+      ctx.fillStyle = '#FF6B6B';
+      ctx.strokeStyle = '#1E293B';
+      ctx.lineWidth = 1.5;
+      const thick = 5.5;
+      const len = Math.min(bw, bh) * 0.46;
+
+      if (side === 'TOP') {
+        ctx.fillRect(bx + bw / 2 - len / 2, by - thick / 2, len, thick);
+        ctx.strokeRect(bx + bw / 2 - len / 2, by - thick / 2, len, thick);
+      } else if (side === 'BOTTOM') {
+        ctx.fillRect(bx + bw / 2 - len / 2, by + bh - thick / 2, len, thick);
+        ctx.strokeRect(bx + bw / 2 - len / 2, by + bh - thick / 2, len, thick);
+      } else if (side === 'LEFT') {
+        ctx.fillRect(bx - thick / 2, by + bh / 2 - len / 2, thick, len);
+        ctx.strokeRect(bx - thick / 2, by + bh / 2 - len / 2, thick, len);
+      } else if (side === 'RIGHT') {
+        ctx.fillRect(bx + bw - thick / 2, by + bh / 2 - len / 2, thick, len);
+        ctx.strokeRect(bx + bw - thick / 2, by + bh / 2 - len / 2, thick, len);
+      }
+      ctx.restore();
+    }
+
+    function drawHighlights() {
+      const m = mode === 1 ? currentM1 : currentM2;
+      if (!m) return;
+
+      // Cercle pointillé rouge sur la case de départ
+      const st = ALL_ITEMS.find(t => t.id === m.startId);
+      if (st) {
+        const sx = st.doorX * cw + cw / 2;
+        const sy = st.doorY * ch + ch / 2;
+        ctx.save();
+        ctx.strokeStyle = '#FF6B6B';
+        ctx.lineWidth = 2.5;
+        ctx.setLineDash([4, 3]);
+        ctx.beginPath();
+        ctx.arc(sx, sy, Math.min(cw, ch) * 0.35, 0, Math.PI * 2);
+        ctx.stroke();
+        ctx.restore();
+      }
+
+      // En Mode 2 uniquement, cercle vert menthe devant la destination
+      if (mode === 2 && m.targetId) {
+        const tg = ALL_ITEMS.find(t => t.id === m.targetId);
+        if (tg) {
+          const tx = tg.doorX * cw + cw / 2;
+          const ty = tg.doorY * ch + ch / 2;
+          ctx.save();
+          ctx.strokeStyle = '#06D6A0';
+          ctx.lineWidth = 3.5;
+          ctx.beginPath();
+          ctx.arc(tx, ty, Math.min(cw, ch) * 0.38, 0, Math.PI * 2);
+          ctx.stroke();
+          ctx.restore();
+        }
+      }
+    }
+
+    // Jean-Michel la Grenouille en 4 orientations (Face, Dos, Gauche, Droite)
+    function drawFrogCharacter() {
+      const cx = frog.x * cw + cw / 2;
+      const cy = frog.y * ch + ch / 2;
+      const r = Math.min(cw, ch) * 0.34;
+
+      ctx.save();
+      ctx.translate(cx, cy);
+
+      ctx.fillStyle = 'rgba(30, 41, 59, 0.22)';
+      ctx.beginPath();
+      ctx.ellipse(0, r * 0.85, r * 0.72, r * 0.25, 0, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.strokeStyle = '#1E293B';
+      ctx.lineWidth = 2;
+
+      if (frog.facing === 'DOWN') {
+        // Face
+        ctx.fillStyle = '#FFFFFF';
+        roundRect(ctx, -r * 0.55, r * 0.15, r * 1.1, r * 0.65, 5, true, true);
+        ctx.fillStyle = '#118AB2';
+        ctx.fillRect(-r * 0.52, r * 0.35, r * 1.04, r * 0.14);
+        ctx.fillRect(-r * 0.52, r * 0.58, r * 1.04, r * 0.14);
+
+        ctx.fillStyle = '#06D6A0';
+        ctx.beginPath();
+        ctx.ellipse(0, -r * 0.1, r * 0.78, r * 0.6, 0, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+
+        ctx.fillStyle = '#FFFFFF';
+        ctx.beginPath();
+        ctx.arc(-r * 0.36, -r * 0.55, r * 0.28, 0, Math.PI * 2);
+        ctx.arc(r * 0.36, -r * 0.55, r * 0.28, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+
+        ctx.fillStyle = '#1E293B';
+        ctx.beginPath();
+        ctx.arc(-r * 0.36, -r * 0.52, r * 0.12, 0, Math.PI * 2);
+        ctx.arc(r * 0.36, -r * 0.52, r * 0.12, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.beginPath();
+        ctx.arc(0, -r * 0.05, r * 0.38, 0.15, Math.PI - 0.15);
+        ctx.stroke();
+
+        ctx.fillStyle = '#FF6B6B';
+        ctx.beginPath();
+        ctx.ellipse(0, -r * 0.82, r * 0.58, r * 0.2, -0.08, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+        ctx.beginPath();
+        ctx.moveTo(0, -r * 1.02);
+        ctx.lineTo(0, -r * 1.22);
+        ctx.stroke();
+      } else if (frog.facing === 'UP') {
+        // Derrière / Dos
+        ctx.fillStyle = '#FFFFFF';
+        roundRect(ctx, -r * 0.55, r * 0.15, r * 1.1, r * 0.65, 5, true, true);
+        ctx.fillStyle = '#118AB2';
+        ctx.fillRect(-r * 0.52, r * 0.35, r * 1.04, r * 0.14);
+        ctx.fillRect(-r * 0.52, r * 0.58, r * 1.04, r * 0.14);
+
+        ctx.fillStyle = '#06D6A0';
+        ctx.beginPath();
+        ctx.arc(-r * 0.36, -r * 0.55, r * 0.25, 0, Math.PI * 2);
+        ctx.arc(r * 0.36, -r * 0.55, r * 0.25, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+
+        ctx.beginPath();
+        ctx.ellipse(0, -r * 0.1, r * 0.78, r * 0.6, 0, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+
+        ctx.fillStyle = '#FF6B6B';
+        ctx.beginPath();
+        ctx.ellipse(0, -r * 0.82, r * 0.6, r * 0.22, 0.08, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+        ctx.beginPath();
+        ctx.moveTo(0, -r * 1.04);
+        ctx.lineTo(0, -r * 1.24);
+        ctx.stroke();
+      } else {
+        // Profil gauche ou droit
+        const s = frog.facing === 'RIGHT' ? 1 : -1;
+        ctx.scale(s, 1);
+
+        ctx.fillStyle = '#FFFFFF';
+        roundRect(ctx, -r * 0.45, r * 0.15, r * 0.9, r * 0.65, 5, true, true);
+        ctx.fillStyle = '#118AB2';
+        ctx.fillRect(-r * 0.42, r * 0.35, r * 0.84, r * 0.14);
+        ctx.fillRect(-r * 0.42, r * 0.58, r * 0.84, r * 0.14);
+
+        ctx.fillStyle = '#06D6A0';
+        ctx.beginPath();
+        ctx.ellipse(r * 0.1, -r * 0.1, r * 0.75, r * 0.56, 0, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+
+        ctx.fillStyle = '#FFFFFF';
+        ctx.beginPath();
+        ctx.arc(r * 0.32, -r * 0.55, r * 0.28, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+
+        ctx.fillStyle = '#1E293B';
+        ctx.beginPath();
+        ctx.arc(r * 0.42, -r * 0.55, r * 0.12, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.beginPath();
+        ctx.moveTo(r * 0.25, r * 0.05);
+        ctx.quadraticCurveTo(r * 0.58, r * 0.12, r * 0.8, -r * 0.05);
+        ctx.stroke();
+
+        ctx.fillStyle = '#FF6B6B';
+        ctx.beginPath();
+        ctx.ellipse(-r * 0.05, -r * 0.82, r * 0.56, r * 0.2, -0.15, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+        ctx.beginPath();
+        ctx.moveTo(-r * 0.05, -r * 1.02);
+        ctx.lineTo(-r * 0.05, -r * 1.22);
+        ctx.stroke();
+      }
+
+      ctx.restore();
+    }
+
+    function roundRect(c, x, y, w, h, rad, fill, stroke) {
+      c.beginPath();
+      c.moveTo(x + rad, y);
+      c.arcTo(x + w, y, x + w, y + h, rad);
+      c.arcTo(x + w, y + h, x, y + h, rad);
+      c.arcTo(x, y + h, x, y, rad);
+      c.arcTo(x, y, x + w, y, rad);
+      c.closePath();
+      if (fill) c.fill();
+      if (stroke) c.stroke();
+    }
+
+    function toggleGrandmaSpeech() {
+      const bubble = document.getElementById('grandmaBubble');
+      bubble.classList.toggle('hidden');
+    }
+
+    function closeGrandmaSpeech() {
+      document.getElementById('grandmaBubble').classList.add('hidden');
+    }
+
+    function triggerWaterFall(notifyElId) {
+      const wrap = document.getElementById('mapWrapper');
+      wrap.classList.remove('animate-splash');
+      void wrap.offsetWidth;
+      wrap.classList.add('animate-splash');
+
+      resetFrogToStart();
+      if (notifyElId) {
+        const fb = document.getElementById(notifyElId);
+        fb.classList.remove('hidden', 'bg-mint/30', 'bg-sunny/50');
+        fb.classList.add('bg-coral/20');
+        fb.textContent = "Splash ! La grenouille est tombée dans l'eau et retourne au départ.";
+      }
+    }
+
+    // Clic sur un bâtiment : inspecter ou sélectionner en Mode 1
+    canvas.addEventListener('click', (e) => {
+      const rect = canvas.getBoundingClientRect();
+      const gx = Math.floor((e.clientX - rect.left) / cw);
+      const gy = Math.floor((e.clientY - rect.top) / ch);
+
+      const item = ALL_ITEMS.find(t => t.bx === gx && t.by === gy);
+      if (item) {
+        showInspector(item);
+        if (mode === 1 && PLACES.some(p => p.id === item.id)) {
+          document.getElementById('m1SelectArrival').value = item.id;
+        }
+      } else {
+        closeInspector();
+      }
+    });
+
+    function showInspector(item) {
+      document.getElementById('inspIcon').textContent = item.icon;
+      document.getElementById('inspName').textContent = cap(item.name);
+      document.getElementById('inspStreet').textContent = `Entrée : ${item.streetName}`;
+      document.getElementById('inspRelation').textContent = item.relation;
+      document.getElementById('inspectorCard').classList.remove('hidden');
+    }
+
+    function closeInspector() {
+      document.getElementById('inspectorCard').classList.add('hidden');
+    }
+
+    // =====================================================================
+    // DÉPLACEMENT EN MODE 1 (BOUTONS & CLAVIER)
+    // =====================================================================
+    const DIRS = {
+      UP: { dx: 0, dy: -1 },
+      DOWN: { dx: 0, dy: 1 },
+      LEFT: { dx: -1, dy: 0 },
+      RIGHT: { dx: 1, dy: 0 }
+    };
+
+    function turnFrog(side) {
+      if (isAnimating) return;
+      const order = ['UP', 'RIGHT', 'DOWN', 'LEFT'];
+      const idx = order.indexOf(frog.facing);
+      frog.facing = side === 'RIGHT' ? order[(idx + 1) % 4] : order[(idx + 3) % 4];
+      drawMap();
+    }
+
+    function moveStep(directionMode) {
+      if (isAnimating) return;
+      const v = DIRS[frog.facing];
+      const mult = directionMode === 'FORWARD' ? 1 : -1;
+      const nx = frog.x + v.dx * mult;
+      const ny = frog.y + v.dy * mult;
+
+      if (isWaterHazard(nx, ny)) {
+        triggerWaterFall('m1Feedback');
+        return;
+      }
+
+      if (isStreet(nx, ny)) {
+        frog.x = nx;
+        frog.y = ny;
+        drawMap();
+      }
+    }
+
+    function moveDirectArrow(absDir) {
+      if (isAnimating) return;
+      frog.facing = absDir;
+      const nx = frog.x + DIRS[absDir].dx;
+      const ny = frog.y + DIRS[absDir].dy;
+
+      if (isWaterHazard(nx, ny)) {
+        triggerWaterFall('m1Feedback');
+        return;
+      }
+
+      if (isStreet(nx, ny)) {
+        frog.x = nx;
+        frog.y = ny;
+      }
+      drawMap();
+    }
+
+    function handleKeyboard(e) {
+      if (['INPUT', 'TEXTAREA', 'SELECT'].includes(document.activeElement.tagName)) return;
+      if (e.key === 'ArrowUp') { e.preventDefault(); moveDirectArrow('UP'); }
+      if (e.key === 'ArrowDown') { e.preventDefault(); moveDirectArrow('DOWN'); }
+      if (e.key === 'ArrowLeft') { e.preventDefault(); moveDirectArrow('LEFT'); }
+      if (e.key === 'ArrowRight') { e.preventDefault(); moveDirectArrow('RIGHT'); }
+    }
+
+    // =====================================================================
+    // NAVIGATION ENTRE LES MODES & MISSIONS
+    // =====================================================================
+    function setMode(m) {
+      mode = m;
+      const b1 = document.getElementById('modeBtn1');
+      const b2 = document.getElementById('modeBtn2');
+      const p1 = document.getElementById('panelMode1');
+      const p2 = document.getElementById('panelMode2');
+
+      if (mode === 1) {
+        b1.classList.add('mode-active');
+        b2.classList.remove('mode-active');
+        p1.classList.remove('hidden');
+        p2.classList.add('hidden');
+      } else {
+        b2.classList.add('mode-active');
+        b1.classList.remove('mode-active');
+        p2.classList.remove('hidden');
+        p1.classList.add('hidden');
+      }
+      resetFrogToStart();
+      refreshTopInstruction();
+      drawMap();
+    }
+
+    function refreshTopInstruction() {
+      const el = document.getElementById('mapTopInstruction');
+      if (mode === 1 && currentM1) {
+        el.textContent = currentM1.text;
+      } else if (mode === 2 && currentM2) {
+        el.textContent = currentM2.prompt;
+      }
+    }
+
+    function resetFrogToStart() {
+      if (isAnimating) return;
+      const m = mode === 1 ? currentM1 : currentM2;
+      if (!m) return;
+      const st = ALL_ITEMS.find(t => t.id === m.startId);
+      frog.x = st.doorX;
+      frog.y = st.doorY;
+      frog.facing = m.startFacing;
+      drawMap();
+    }
+
+    function nextMission() {
+      if (isAnimating) return;
+      if (mode === 1) loadM1();
+      else loadM2();
+    }
+
+    let lastM1 = -1;
+    function loadM1() {
+      let i;
+      do { i = Math.floor(Math.random() * MISSIONS_M1.length); } while (i === lastM1 && MISSIONS_M1.length > 1);
+      lastM1 = i;
+      currentM1 = MISSIONS_M1[i];
+      document.getElementById('m1SelectArrival').value = '';
+      document.getElementById('m1Feedback').classList.add('hidden');
+      resetFrogToStart();
+      refreshTopInstruction();
+    }
+
+    function validateMode1() {
+      const choice = document.getElementById('m1SelectArrival').value;
+      const fb = document.getElementById('m1Feedback');
+      fb.classList.remove('hidden', 'bg-mint/30', 'bg-coral/20', 'bg-sunny/50');
+
+      if (!choice) {
+        fb.classList.add('bg-coral/20');
+        fb.textContent = "Choisis d'abord un lieu dans la liste.";
+        return;
+      }
+
+      const target = PLACES.find(p => p.id === currentM1.targetId);
+      const dist = Math.abs(frog.x - target.doorX) + Math.abs(frog.y - target.doorY);
+
+      if (choice === currentM1.targetId && dist <= 1) {
+        fb.classList.add('bg-mint/30');
+        fb.textContent = `Bravo ! Tu es bien arrivé(e) ${target.au}.`;
+        setTimeout(() => openCatModal(), 650);
+      } else if (choice === currentM1.targetId && dist > 1) {
+        fb.classList.add('bg-sunny/50');
+        fb.textContent = `C'est bien ${target.name}, mais déplace aussi la grenouille jusqu'à ce lieu sur la carte.`;
+      } else {
+        fb.classList.add('bg-coral/20');
+        fb.textContent = "Ce n'est pas le bon lieu. Relis bien les indices et vérifie ton orientation.";
+      }
+    }
+
+    let lastM2 = -1;
+    function loadM2() {
+      let i;
+      do { i = Math.floor(Math.random() * MISSIONS_M2.length); } while (i === lastM2 && MISSIONS_M2.length > 1);
+      lastM2 = i;
+      currentM2 = MISSIONS_M2[i];
+      document.getElementById('m2Feedback').classList.add('hidden');
+      document.getElementById('freeRouteInput').value = '';
+      clearCmds();
+      resetFrogToStart();
+      refreshTopInstruction();
+    }
+
+    function setSubMode2(sub) {
+      subMode2 = sub;
+      const bC = document.getElementById('subBtnConsole');
+      const bF = document.getElementById('subBtnFree');
+      const boxC = document.getElementById('m2ConsoleBox');
+      const boxF = document.getElementById('m2FreeBox');
+
+      if (sub === 'console') {
+        bC.classList.add('bg-ocean', 'text-white');
+        bC.classList.remove('text-ink');
+        bF.classList.remove('bg-ocean', 'text-white');
+        bF.classList.add('text-ink');
+        boxC.classList.remove('hidden');
+        boxF.classList.add('hidden');
+      } else {
+        bF.classList.add('bg-ocean', 'text-white');
+        bF.classList.remove('text-ink');
+        bC.classList.remove('bg-ocean', 'text-white');
+        bC.classList.add('text-ink');
+        boxF.classList.remove('hidden');
+        boxF.classList.add('flex');
+        boxC.classList.add('hidden');
+      }
+    }
+
+    // =====================================================================
+    // CONSOLE DE BOUTONS & ANALYSEUR DE TEXTE LIBRE (MODE 2)
+    // =====================================================================
+    function getVerb() {
+      return document.getElementById('verbSel').value;
+    }
+
+    function addCmdStraight() {
+      btnCommands.push({ type: 'STRAIGHT', label: `${getVerb()} tout droit` });
+      renderCmdList();
+    }
+
+    function addCmdTurn(side) {
+      btnCommands.push({ type: 'TURN', side, label: `Tourne ${side === 'left' ? 'à gauche' : 'à droite'}` });
+      renderCmdList();
+    }
+
+    function addCmdNextInter(side) {
+      btnCommands.push({
+        type: 'ORDINAL_TURN',
+        ordinal: 1,
+        side,
+        label: `${getVerb()} ${side === 'left' ? 'à gauche' : 'à droite'} à la prochaine intersection`
+      });
+      renderCmdList();
+    }
+
+    function addCmdOrdinal(side) {
+      const ord = parseInt(document.getElementById('ordSel').value, 10);
+      const ordTxt = ord === 1 ? 'la 1re rue' : `la ${ord}e rue`;
+      btnCommands.push({
+        type: 'ORDINAL_TURN',
+        ordinal: ord,
+        side,
+        label: `${getVerb()} ${ordTxt} ${side === 'left' ? 'à gauche' : 'à droite'}`
+      });
+      renderCmdList();
+    }
+
+    function addCmdStreet() {
+      const st = document.getElementById('streetSel').value;
+      btnCommands.push({ type: 'STREET', street: st, label: `${getVerb()} la ${st}` });
+      renderCmdList();
+    }
+
+    function addCmdSpatial() {
+      const prep = document.getElementById('spatialSel').value;
+      const tid = document.getElementById('targetSel').value;
+      const item = ALL_ITEMS.find(t => t.id === tid);
+
+      let lbl = '';
+      if (prep === 'jusqua') lbl = `jusqu'${item.au}`;
+      if (prep === 'avant') lbl = `avant ${item.name}`;
+      if (prep === 'apres') lbl = `après ${item.name}`;
+      if (prep === 'enface') lbl = `en face ${item.du}`;
+
+      btnCommands.push({ type: 'SPATIAL', prep, targetId: tid, label: lbl });
+      renderCmdList();
+    }
+
+    function clearCmds() {
+      btnCommands = [];
+      renderCmdList();
+    }
+
+    function removeCmd(idx) {
+      btnCommands.splice(idx, 1);
+      renderCmdList();
+    }
+
+    function renderCmdList() {
+      const box = document.getElementById('cmdListBox');
+      box.innerHTML = '';
+      if (btnCommands.length === 0) {
+        box.innerHTML = '<span class="text-xs text-slate-400 italic">Compose l\'itinéraire avec les boutons...</span>';
+        return;
+      }
+      btnCommands.forEach((c, idx) => {
+        const chip = document.createElement('span');
+        chip.className = 'inline-flex items-center gap-1 bg-cream border border-ink rounded-md px-2 py-0.5 text-xs font-bold';
+        chip.innerHTML = `<span>${idx + 1}. ${c.label}</span><button type="button" onclick="removeCmd(${idx})" class="text-coral font-extrabold ml-0.5">✕</button>`;
+        box.appendChild(chip);
+      });
+    }
+
+    function parseFreeFrench(raw) {
+      const clean = raw.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+      const parts = clean.split(/[,.;!\n]+|\b(?:puis|ensuite|et)\b/);
+      const cmds = [];
+
+      parts.forEach(part => {
+        const s = part.trim();
+        if (!s) return;
+
+        // 1re / 2e / 3e rue à gauche / droite
+        const ordM = s.match(/\b(1re|1ere|premiere|2e|2eme|deuxieme|3e|3eme|troisieme)\s+rue\s+(?:a\s+)?(gauche|droite)\b/);
+        if (ordM) {
+          let ord = 1;
+          if (/2|deux/.test(ordM[1])) ord = 2;
+          if (/3|trois/.test(ordM[1])) ord = 3;
+          cmds.push({ type: 'ORDINAL_TURN', ordinal: ord, side: ordM[2] === 'gauche' ? 'left' : 'right' });
+          return;
+        }
+
+        // Traverser le pont
+        if (s.includes('pont')) {
+          cmds.push({ type: 'SPATIAL', prep: 'apres', targetId: 'pont' });
+          return;
+        }
+
+        // Nom de rue
+        let foundStreet = null;
+        for (const st of ALL_STREET_NAMES) {
+          const stNorm = st.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+          const lastWord = stNorm.split(' ').pop();
+          if (s.includes(stNorm) || (lastWord.length > 4 && s.includes(lastWord) && (s.includes('rue') || s.includes('avenue') || s.includes('allee')))) {
+            foundStreet = st;
+            break;
+          }
+        }
+        if (foundStreet) {
+          const explicitSide = s.includes('gauche') ? 'left' : (s.includes('droite') ? 'right' : null);
+          cmds.push({ type: 'STREET', street: foundStreet, explicitSide });
+        }
+
+        // Repère spatial (jusqu'à / avant / après / en face)
+        let prep = null;
+        if (/\b(?:jusqu'a|jusqu'au|jusqua|jusquau)\b/.test(s)) prep = 'jusqua';
+        else if (/\bavant\b/.test(s)) prep = 'avant';
+        else if (/\bapres\b/.test(s)) prep = 'apres';
+        else if (/\ben face\b/.test(s)) prep = 'enface';
+
+        if (prep) {
+          const sorted = [...ALL_ITEMS].sort((a, b) => b.name.length - a.name.length);
+          for (const item of sorted) {
+            const iNorm = item.name.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/^l'|^le |^la /, '');
+            if (s.includes(iNorm)) {
+              cmds.push({ type: 'SPATIAL', prep, targetId: item.id });
+              return;
+            }
+          }
+        }
+
+        if (!foundStreet && (s.includes('gauche') || s.includes('droite'))) {
+          const side = s.includes('gauche') ? 'left' : 'right';
+          if (s.includes('prochaine') || s.includes('intersection')) {
+            cmds.push({ type: 'ORDINAL_TURN', ordinal: 1, side });
+          } else {
+            cmds.push({ type: 'TURN', side });
+          }
+          return;
+        }
+
+        if (!foundStreet && (s.includes('tout droit') || s.includes('avance') || s.includes('continue'))) {
+          cmds.push({ type: 'STRAIGHT' });
+        }
+      });
+
+      return cmds;
+    }
+
+    function turnRel(facing, side) {
+      const order = ['UP', 'RIGHT', 'DOWN', 'LEFT'];
+      const idx = order.indexOf(facing);
+      return side === 'right' ? order[(idx + 1) % 4] : order[(idx + 3) % 4];
+    }
+
+    function getSpatialGoal(item, sx, sy, sf, prep) {
+      const dx = item.doorX;
+      const dy = item.doorY;
+      if (prep === 'jusqua') return { gx: dx, gy: dy };
+
+      if (prep === 'enface') {
+        const opp = {
+          TOP: { dx: 0, dy: -1 },
+          BOTTOM: { dx: 0, dy: 1 },
+          LEFT: { dx: -1, dy: 0 },
+          RIGHT: { dx: 1, dy: 0 }
+        }[item.doorSide];
+        const ax = dx + opp.dx;
+        const ay = dy + opp.dy;
+        return isStreet(ax, ay) ? { gx: ax, gy: ay } : { gx: dx, gy: dy };
+      }
+
+      let vec = DIRS[sf];
+      if (dx !== sx || dy !== sy) {
+        const ddx = Math.sign(dx - sx);
+        const ddy = Math.sign(dy - sy);
+        if (ddx !== 0 && ddy === 0) vec = { dx: ddx, dy: 0 };
+        else if (ddy !== 0 && ddx === 0) vec = { dx: 0, dy: ddy };
+      }
+
+      if (prep === 'avant') {
+        const bx = dx - vec.dx;
+        const by = dy - vec.dy;
+        return isStreet(bx, by) ? { gx: bx, gy: by } : { gx: dx, gy: dy };
+      }
+      if (prep === 'apres') {
+        const ax = dx + vec.dx;
+        const ay = dy + vec.dy;
+        return isStreet(ax, ay) ? { gx: ax, gy: ay } : { gx: dx, gy: dy };
+      }
+      return { gx: dx, gy: dy };
+    }
+
+    function bfsStreet(sx, sy, sf, gx, gy) {
+      if (sx === gx && sy === gy) return [];
+      const q = [{ x: sx, y: sy, facing: sf, path: [] }];
+      const vis = new Set([`${sx},${sy}`]);
+
+      while (q.length > 0) {
+        const cur = q.shift();
+        if (cur.x === gx && cur.y === gy) return cur.path;
+
+        const dirs = [cur.facing, 'UP', 'RIGHT', 'DOWN', 'LEFT'];
+        for (const d of dirs) {
+          const nx = cur.x + DIRS[d].dx;
+          const ny = cur.y + DIRS[d].dy;
+          const k = `${nx},${ny}`;
+          if (isStreet(nx, ny) && !vis.has(k)) {
+            vis.add(k);
+            q.push({ x: nx, y: ny, facing: d, path: [...cur.path, { x: nx, y: ny, facing: d }] });
+          }
+        }
+      }
+      return [];
+    }
+
+    function compileTrace(commands) {
+      let sx = frog.x;
+      let sy = frog.y;
+      let sf = frog.facing;
+      const trace = [];
+
+      for (let i = 0; i < commands.length; i++) {
+        const cmd = commands[i];
+        const nxt = commands[i + 1];
+
+        if (cmd.type === 'STRAIGHT') {
+          if (nxt && (nxt.type === 'ORDINAL_TURN' || nxt.type === 'SPATIAL' || nxt.type === 'STREET')) {
+            continue;
+          }
+          let steps = 0;
+          while (true) {
+            const nx = sx + DIRS[sf].dx;
+            const ny = sy + DIRS[sf].dy;
+            if (!isStreet(nx, ny)) break;
+            sx = nx;
+            sy = ny;
+            steps++;
+            trace.push({ x: sx, y: sy, facing: sf });
+            if (isIntersection(sx, sy) && steps >= 1) break;
+          }
+        } else if (cmd.type === 'TURN') {
+          sf = turnRel(sf, cmd.side);
+          trace.push({ x: sx, y: sy, facing: sf });
+        } else if (cmd.type === 'ORDINAL_TURN') {
+          let passed = 0;
+          let guard = 0;
+          while (passed < cmd.ordinal && guard < 30) {
+            guard++;
+            const nx = sx + DIRS[sf].dx;
+            const ny = sy + DIRS[sf].dy;
+            if (!isStreet(nx, ny)) break;
+            sx = nx;
+            sy = ny;
+            trace.push({ x: sx, y: sy, facing: sf });
+            if (isIntersection(sx, sy)) passed++;
+          }
+          sf = turnRel(sf, cmd.side);
+          trace.push({ x: sx, y: sy, facing: sf });
+          const tx = sx + DIRS[sf].dx;
+          const ty = sy + DIRS[sf].dy;
+          if (isStreet(tx, ty)) {
+            sx = tx;
+            sy = ty;
+            trace.push({ x: sx, y: sy, facing: sf });
+          }
+        } else if (cmd.type === 'STREET') {
+          let guard = 0;
+          while (!getStreetNamesAt(sx, sy).includes(cmd.street) && guard < 25) {
+            guard++;
+            const nx = sx + DIRS[sf].dx;
+            const ny = sy + DIRS[sf].dy;
+            if (!isStreet(nx, ny)) break;
+            sx = nx;
+            sy = ny;
+            trace.push({ x: sx, y: sy, facing: sf });
+          }
+          if (cmd.explicitSide) {
+            sf = turnRel(sf, cmd.explicitSide);
+          } else {
+            const lDir = turnRel(sf, 'left');
+            const rDir = turnRel(sf, 'right');
+            if (isStreet(sx + DIRS[lDir].dx, sy + DIRS[lDir].dy) && getStreetNamesAt(sx + DIRS[lDir].dx, sy + DIRS[lDir].dy).includes(cmd.street)) {
+              sf = lDir;
+            } else if (isStreet(sx + DIRS[rDir].dx, sy + DIRS[rDir].dy) && getStreetNamesAt(sx + DIRS[rDir].dx, sy + DIRS[rDir].dy).includes(cmd.street)) {
+              sf = rDir;
+            }
+          }
+          trace.push({ x: sx, y: sy, facing: sf });
+          const stepX = sx + DIRS[sf].dx;
+          const stepY = sy + DIRS[sf].dy;
+          if (isStreet(stepX, stepY)) {
+            sx = stepX;
+            sy = stepY;
+            trace.push({ x: sx, y: sy, facing: sf });
+          }
+        } else if (cmd.type === 'SPATIAL') {
+          const item = ALL_ITEMS.find(t => t.id === cmd.targetId);
+          if (item) {
+            const { gx, gy } = getSpatialGoal(item, sx, sy, sf, cmd.prep);
+            const path = bfsStreet(sx, sy, sf, gx, gy);
+            path.forEach(p => {
+              sx = p.x;
+              sy = p.y;
+              sf = p.facing;
+              trace.push({ x: sx, y: sy, facing: sf });
+            });
+          }
+        }
+      }
+      return trace;
+    }
+
+    function executeButtonRoute() {
+      if (isAnimating || btnCommands.length === 0) return;
+      resetFrogToStart();
+      runTrace(compileTrace(btnCommands));
+    }
+
+    function executeFreeRoute() {
+      if (isAnimating) return;
+      const txt = document.getElementById('freeRouteInput').value.trim();
+      if (!txt) return;
+      const cmds = parseFreeFrench(txt);
+      if (cmds.length === 0) {
+        const fb = document.getElementById('m2Feedback');
+        fb.classList.remove('hidden', 'bg-mint/30');
+        fb.classList.add('bg-coral/20');
+        fb.textContent = "Indications non reconnues. Essaie avec « tout droit », « prends la 1re rue à droite », « jusqu'à... »";
+        return;
+      }
+      resetFrogToStart();
+      runTrace(compileTrace(cmds));
+    }
+
+    async function runTrace(trace) {
+      isAnimating = true;
+      document.getElementById('m2Feedback').classList.add('hidden');
+
+      for (const s of trace) {
+        await new Promise(r => setTimeout(r, 250));
+        if (isWaterHazard(s.x, s.y)) {
+          frog.x = s.x;
+          frog.y = s.y;
+          frog.facing = s.facing;
+          drawMap();
+          await new Promise(r => setTimeout(r, 300));
+          isAnimating = false;
+          triggerWaterFall('m2Feedback');
+          return;
+        }
+        frog.x = s.x;
+        frog.y = s.y;
+        frog.facing = s.facing;
+        drawMap();
+      }
+
+      isAnimating = false;
+      const target = PLACES.find(p => p.id === currentM2.targetId);
+      const dist = Math.abs(frog.x - target.doorX) + Math.abs(frog.y - target.doorY);
+      const fb = document.getElementById('m2Feedback');
+      fb.classList.remove('hidden', 'bg-mint/30', 'bg-coral/20');
+
+      if (dist <= 1) {
+        fb.classList.add('bg-mint/30');
+        fb.textContent = `Bravo ! Jean-Michel est bien arrivé ${target.au}.`;
+        setTimeout(() => openCatModal(), 700);
+      } else {
+        fb.classList.add('bg-coral/20');
+        fb.textContent = `Jean-Michel n'est pas encore devant ${target.name}. Ajuste ton itinéraire.`;
+      }
+    }
+
+    // =====================================================================
+    // TIROIR BOÎTE À OUTILS & MODALE BONUS DU CHAT
+    // =====================================================================
+    function toggleToolbox() {
+      const dr = document.getElementById('toolboxDrawer');
+      const ov = document.getElementById('toolboxOverlay');
+      const isClosed = dr.classList.contains('translate-x-full');
+      if (isClosed) {
+        dr.classList.remove('translate-x-full');
+        ov.classList.remove('hidden');
+      } else {
+        dr.classList.add('translate-x-full');
+        ov.classList.add('hidden');
+      }
+    }
+
+    function openCatModal() {
+      activeCat = CAT_SCENES[Math.floor(Math.random() * CAT_SCENES.length)];
+      catDone = false;
+      document.getElementById('catPrompt').textContent = activeCat.sentence;
+      document.getElementById('catFeedback').classList.add('hidden');
+      document.getElementById('catIllustration').innerHTML = renderCatSvg(activeCat.type);
+
+      const opts = document.getElementById('catOptions');
+      opts.innerHTML = '';
+      activeCat.options.forEach(o => {
+        const b = document.createElement('button');
+        b.type = 'button';
+        b.className = 'btn-mini bg-white text-ink py-2 text-xs sm:text-sm hover:bg-sunny/50';
+        b.textContent = o;
+        b.onclick = () => checkCatChoice(o, b);
+        opts.appendChild(b);
+      });
+
+      document.getElementById('catModal').classList.remove('hidden');
+    }
+
+    function checkCatChoice(val, btn) {
+      if (catDone) return;
+      const fb = document.getElementById('catFeedback');
+      fb.classList.remove('hidden', 'bg-mint/30', 'bg-coral/20');
+
+      if (val === activeCat.prep) {
+        catDone = true;
+        btn.classList.remove('bg-white');
+        btn.classList.add('bg-mint');
+        fb.classList.add('bg-mint/30');
+        fb.textContent = `Parfait ! « ${activeCat.sentence.replace('______', val)} »`;
+      } else {
+        btn.classList.remove('bg-white');
+        btn.classList.add('bg-coral/30');
+        fb.classList.add('bg-coral/20');
+        fb.textContent = "Regarde bien où se trouve le chat et essaie encore.";
+      }
+    }
+
+    function closeCatModal() {
+      document.getElementById('catModal').classList.add('hidden');
+      nextMission();
+    }
+
+    function renderCatSvg(type) {
+      const cat = (x, y, s = 0.9) => `
+        <g transform="translate(${x},${y}) scale(${s})">
+          <path d="M16 16 Q32 6 28 -5" fill="none" stroke="#EA580C" stroke-width="5" stroke-linecap="round"/>
+          <ellipse cx="0" cy="12" rx="15" ry="12" fill="#FB923C" stroke="#1E293B" stroke-width="2.5"/>
+          <circle cx="0" cy="-4" r="12" fill="#FB923C" stroke="#1E293B" stroke-width="2.5"/>
+          <polygon points="-10,-11 -5,-23 -1,-14" fill="#FB923C" stroke="#1E293B" stroke-width="2.5"/>
+          <polygon points="10,-11 5,-23 1,-14" fill="#FB923C" stroke="#1E293B" stroke-width="2.5"/>
+          <circle cx="-4" cy="-5" r="2" fill="#1E293B"/>
+          <circle cx="4" cy="-5" r="2" fill="#1E293B"/>
+          <polygon points="-2,-1 2,-1 0,2" fill="#FF6B6B"/>
+        </g>
+      `;
+
+      if (type === 'on_table') {
+        return `<svg viewBox="0 0 320 170" class="w-full h-full">
+          <rect width="320" height="170" fill="#FEF9C3"/>
+          <rect y="140" width="320" height="30" fill="#CBD5E1"/>
+          <rect x="75" y="88" width="170" height="14" rx="4" fill="#B45309" stroke="#1E293B" stroke-width="3"/>
+          <rect x="92" y="102" width="12" height="40" fill="#78350F" stroke="#1E293B" stroke-width="2.5"/>
+          <rect x="216" y="102" width="12" height="40" fill="#78350F" stroke="#1E293B" stroke-width="2.5"/>
+          ${cat(160, 68, 0.9)}
+        </svg>`;
+      }
+      if (type === 'under_bench') {
+        return `<svg viewBox="0 0 320 170" class="w-full h-full">
+          <rect width="320" height="170" fill="#DCFCE7"/>
+          <rect y="138" width="320" height="32" fill="#86EFAC"/>
+          ${cat(160, 120, 0.8)}
+          <rect x="75" y="68" width="170" height="15" rx="4" fill="#B45309" stroke="#1E293B" stroke-width="3"/>
+          <rect x="70" y="92" width="180" height="12" rx="4" fill="#D97706" stroke="#1E293B" stroke-width="3"/>
+          <rect x="85" y="104" width="10" height="36" fill="#1E293B"/>
+          <rect x="225" y="104" width="10" height="36" fill="#1E293B"/>
+        </svg>`;
+      }
+      if (type === 'in_box') {
+        return `<svg viewBox="0 0 320 170" class="w-full h-full">
+          <rect width="320" height="170" fill="#EFF6FF"/>
+          <rect y="140" width="320" height="30" fill="#CBD5E1"/>
+          ${cat(160, 82, 0.92)}
+          <rect x="105" y="88" width="110" height="54" rx="4" fill="#D97706" stroke="#1E293B" stroke-width="3"/>
+          <line x1="105" y1="104" x2="215" y2="104" stroke="#1E293B" stroke-width="2.5"/>
+        </svg>`;
+      }
+      if (type === 'behind_fountain') {
+        return `<svg viewBox="0 0 320 170" class="w-full h-full">
+          <rect width="320" height="170" fill="#F0F9FF"/>
+          <rect y="140" width="320" height="30" fill="#CBD5E1"/>
+          ${cat(192, 92, 0.85)}
+          <ellipse cx="150" cy="128" rx="68" ry="18" fill="#93C5FD" stroke="#1E293B" stroke-width="3"/>
+          <rect x="135" y="72" width="30" height="55" fill="#E2E8F0" stroke="#1E293B" stroke-width="3"/>
+          <ellipse cx="150" cy="72" rx="42" ry="11" fill="#BAE6FD" stroke="#1E293B" stroke-width="3"/>
+        </svg>`;
+      }
+      if (type === 'next_tree') {
+        return `<svg viewBox="0 0 320 170" class="w-full h-full">
+          <rect width="320" height="170" fill="#ECFDF5"/>
+          <rect y="140" width="320" height="30" fill="#86EFAC"/>
+          <rect x="102" y="82" width="24" height="60" fill="#92400E" stroke="#1E293B" stroke-width="3"/>
+          <circle cx="114" cy="58" r="38" fill="#10B981" stroke="#1E293B" stroke-width="3"/>
+          ${cat(178, 120, 0.9)}
+        </svg>`;
+      }
+      return `<svg viewBox="0 0 320 170" class="w-full h-full">
+        <rect width="320" height="170" fill="#EFF6FF"/>
+        <rect y="142" width="320" height="28" fill="#CBD5E1"/>
+        <rect x="115" y="32" width="90" height="110" rx="6" fill="#118AB2" stroke="#1E293B" stroke-width="3"/>
+        <circle cx="190" cy="90" r="5" fill="#FFD166" stroke="#1E293B" stroke-width="2"/>
+        ${cat(160, 120, 0.9)}
+      </svg>`;
+    }
+  </script>
+</body>
+</html>
