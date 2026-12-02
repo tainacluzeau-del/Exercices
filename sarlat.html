@@ -165,13 +165,16 @@
   <header class="bg-white sticky top-0 z-30" style="border-bottom: 3px solid #1E293B;">
     <div class="max-w-[1400px] mx-auto px-3 py-2 flex flex-wrap items-center justify-between gap-2">
 
-      <!-- Bascule Mode 1 / Mode 2 -->
-      <div class="flex items-center gap-1.5">
+      <!-- Bascule Mode 1 / Mode 2 / Mode 3 -->
+      <div class="flex items-center gap-1.5 flex-wrap">
         <button type="button" id="modeBtn1" onclick="setMode(1)" class="btn-pop mode-active px-3 py-1.5 text-xs sm:text-sm bg-white text-ink">
           Mode 1 : Se déplacer
         </button>
         <button type="button" id="modeBtn2" onclick="setMode(2)" class="btn-pop px-3 py-1.5 text-xs sm:text-sm bg-white text-ink">
           Mode 2 : Guider
+        </button>
+        <button type="button" id="modeBtn3" onclick="setMode(3)" class="btn-pop px-3 py-1.5 text-xs sm:text-sm bg-white text-ink">
+          Mode 3 : Jouer avec mon prof
         </button>
       </div>
 
@@ -183,9 +186,7 @@
         <button type="button" onclick="nextMission()" class="btn-pop bg-sunny text-ink px-2.5 py-1.5 text-xs sm:text-sm">
           🔄 Autre trajet
         </button>
-        <button type="button" id="grandmaBtn" onclick="toggleGrandmaSpeech()" class="btn-pop bg-amber-100 text-ink px-2.5 py-1.5 text-xs sm:text-sm" aria-label="Grand-mère" title="Grand-mère">
-          👵
-        </button>
+
         <button type="button" onclick="toggleToolbox()" class="btn-pop bg-mint text-ink px-2.5 py-1.5 text-xs sm:text-sm">
           🧰 Boîte à outils directions
         </button>
@@ -201,7 +202,7 @@
     <section class="lg:col-span-7 flex flex-col gap-2.5">
 
       <!-- Consigne juste au-dessus de la carte -->
-      <div class="pop-card px-3.5 py-2.5 bg-sunny/30">
+      <div id="mapInstructionBox" class="pop-card px-3.5 py-2.5 bg-sunny/30">
         <p id="mapTopInstruction" class="text-xs sm:text-sm font-extrabold text-ink leading-snug">
           Chargement du parcours...
         </p>
@@ -212,12 +213,15 @@
         <div id="mapWrapper" class="relative w-full rounded-xl overflow-hidden border-2 border-ink bg-[#DCEAC5] select-none">
           <canvas id="sarlatCanvas" class="block w-full cursor-pointer"></canvas>
 
-          <!-- Bulle de dialogue de la grand-mère au clic -->
-          <div id="grandmaBubble" class="hidden absolute top-2 right-2 max-w-[260px] bg-white border-2 border-ink rounded-xl p-2.5 shadow-[3px_3px_0px_#1E293B] z-20 animate-modal">
+          <!-- Bulle de dialogue de La mère Michel au clic ou retour du chat -->
+          <div id="grandmaBubble" class="hidden absolute max-w-[260px] bg-white border-2 border-ink rounded-xl p-2.5 shadow-[3px_3px_0px_#1E293B] z-20 animate-modal">
             <div class="flex items-start justify-between gap-2">
-              <p class="text-xs font-extrabold text-ink leading-snug">
-                👵 «&nbsp;J'ai perdu mon chat&nbsp;! Où est mon chat&nbsp;?&nbsp;»
-              </p>
+              <div>
+                <span class="text-[11px] font-extrabold text-coral block">👵 La mère Michel</span>
+                <p id="grandmaSpeechText" class="text-xs font-extrabold text-ink leading-snug">
+                  «&nbsp;J'ai perdu mon chat&nbsp;!&nbsp;»
+                </p>
+              </div>
               <button type="button" onclick="closeGrandmaSpeech()" class="text-slate-400 hover:text-ink font-extrabold text-xs px-1">✕</button>
             </div>
           </div>
@@ -309,8 +313,9 @@
             <!-- Verbe + Directions de base -->
             <div class="flex flex-wrap items-center gap-1">
               <select id="verbSel" class="select-mini bg-white">
-                <option value="Va">Va</option>
+                <option value="Vas">Vas</option>
                 <option value="Prends">Prends</option>
+                <option value="Tourne">Tourne</option>
               </select>
               <button type="button" onclick="addCmdStraight()" class="btn-mini bg-mint/50 text-ink">
                 ⬆️ tout droit
@@ -332,9 +337,9 @@
             <!-- 1re / 2e / 3e rue -->
             <div class="flex flex-wrap items-center gap-1 pt-1 border-t border-dashed border-slate-300">
               <select id="ordSel" class="select-mini">
-                <option value="1">la 1re rue</option>
-                <option value="2">la 2e rue</option>
-                <option value="3">la 3e rue</option>
+                <option value="1">la 1ere</option>
+                <option value="2">la 2e</option>
+                <option value="3">la 3e</option>
               </select>
               <button type="button" onclick="addCmdOrdinal('left')" class="btn-mini bg-amber-200 text-ink">
                 ⬅️ à gauche
@@ -344,13 +349,7 @@
               </button>
             </div>
 
-            <!-- Prendre la rue [Nom] -->
-            <div class="flex flex-wrap items-center gap-1 pt-1 border-t border-dashed border-slate-300">
-              <select id="streetSel" class="select-mini flex-1 min-w-[135px]"></select>
-              <button type="button" onclick="addCmdStreet()" class="btn-mini bg-sky-200 text-ink">
-                Prendre cette rue
-              </button>
-            </div>
+
 
             <!-- Jusqu'à / Avant / Après / En face de + Lieu/Repère -->
             <div class="flex flex-wrap items-center gap-1 pt-1 border-t border-dashed border-slate-300">
@@ -387,13 +386,38 @@
 
         <!-- RÉDACTION LIBRE -->
         <div id="m2FreeBox" class="hidden flex-col gap-2">
-          <textarea id="freeRouteInput" rows="3" class="w-full border-2 border-ink rounded-lg p-2.5 text-xs sm:text-sm font-bold bg-white focus:outline-none focus:border-ocean" placeholder="Ex : Va tout droit, traverse le pont, prends la 2e rue à droite (Rue de la République) jusqu'à la poste."></textarea>
+          <textarea id="freeRouteInput" rows="3" class="w-full border-2 border-ink rounded-lg p-2.5 text-xs sm:text-sm font-bold bg-white focus:outline-none focus:border-ocean" placeholder="Ex : Va tout droit, traverse le pont, prends la 2e rue à droite jusqu'à la poste."></textarea>
           <button type="button" onclick="executeFreeRoute()" class="btn-pop bg-coral text-white py-2 px-4 text-sm w-full">
             ▶ Guider Jean-Michel
           </button>
         </div>
 
         <div id="m2Feedback" class="hidden rounded-lg border-2 border-ink p-2.5 text-xs font-bold leading-snug"></div>
+      </div>
+
+      <!-- =============================================================== -->
+      <!-- MODE 3 : JOUER AVEC MON PROF (SANS CONSIGNE, MOUVEMENTS SEULS) -->
+      <!-- =============================================================== -->
+      <div id="panelMode3" class="hidden pop-card p-3.5 flex flex-col gap-3">
+        <div class="flex items-center justify-center py-1">
+          <div class="grid grid-cols-3 gap-1.5 w-44">
+            <div></div>
+            <button type="button" onclick="moveStep('FORWARD')" class="btn-pop bg-mint text-ink py-2 text-xs font-bold">
+              ⬆️ Avancer
+            </button>
+            <div></div>
+            <button type="button" onclick="turnFrog('LEFT')" class="btn-pop bg-sunny text-ink py-2 text-xs font-bold">
+              ↰ Gauche
+            </button>
+            <button type="button" onclick="moveStep('BACKWARD')" class="btn-pop bg-white text-ink py-2 text-xs font-bold">
+              ⬇️ Reculer
+            </button>
+            <button type="button" onclick="turnFrog('RIGHT')" class="btn-pop bg-sunny text-ink py-2 text-xs font-bold">
+              ↱ Droite
+            </button>
+          </div>
+        </div>
+        <div id="m3Feedback" class="hidden rounded-lg border-2 border-ink p-2.5 text-xs font-bold leading-snug"></div>
       </div>
 
     </section>
@@ -414,8 +438,8 @@
         <h4 class="font-bold text-sm text-coral uppercase mb-2">1. Verbes et déplacements</h4>
         <div class="grid grid-cols-1 gap-1.5">
           <div class="bg-white border-2 border-ink rounded-lg p-2">⬆️ <strong>Va tout droit / Continue tout droit :</strong> avancer sans tourner</div>
-          <div class="bg-white border-2 border-ink rounded-lg p-2">⬅️ <strong>Tourne à gauche / ➡️ Tourne à droite :</strong> pivoter selon l'orientation de la grenouille</div>
-          <div class="bg-white border-2 border-ink rounded-lg p-2">🔀 <strong>Prends la 1re / 2e / 3e rue à gauche / à droite :</strong> compter les intersections</div>
+          <div class="bg-white border-2 border-ink rounded-lg p-2">⬅️ <strong>Tourne à gauche / ➡️ Tourne à droite :</strong> pivoter selon l'orientation de la grenouille et avancer d'une case</div>
+          <div class="bg-white border-2 border-ink rounded-lg p-2">🔀 <strong>Prends la 1re / 2e / 3e rue à gauche / à droite :</strong> compter les intersections et entrer dans la rue correspondante</div>
           <div class="bg-white border-2 border-ink rounded-lg p-2">🌉 <strong>Traverse le pont :</strong> franchir la rivière</div>
           <div class="bg-white border-2 border-ink rounded-lg p-2">🛣️ <strong>Prends la Rue Moustache :</strong> s'engager dans la rue nommée</div>
         </div>
@@ -734,6 +758,12 @@
         relation: "Sur la Rue Moustache, juste à gauche de l'école (sans entrée)."
       },
       {
+        id: 'mere_michel', name: 'La mère Michel', label: 'La mère Michel', au: 'vers La mère Michel', du: 'de La mère Michel', icon: '👵',
+        bx: 3, by: 4, hasEntry: false, doorX: 3, doorY: 3,
+        streetName: 'Rue du Marché',
+        relation: "👵 « J'ai perdu mon chat ! »"
+      },
+      {
         id: 'pont', name: 'le pont', label: 'Pont', au: 'au pont', du: 'du pont', icon: '🌉',
         bx: 5, by: 5, hasEntry: false, doorSide: 'TOP', doorX: 5, doorY: 5,
         streetName: 'Rue Voltaire',
@@ -768,25 +798,25 @@
         startId: 'gare',
         startFacing: 'RIGHT',
         targetId: 'poste',
-        text: "Départ devant la gare. Va tout droit sur la Rue des Consuls, passe devant l'hôtel et le musée, et arrête-toi après le musée."
+        text: "Départ devant la gare. Va tout droit sur la Rue des Consuls, passe devant l'hôtel et le musée, et arrête-toi juste après avoir traversé l'allée des Tilleuls."
       },
       {
         startId: 'gare',
         startFacing: 'RIGHT',
-        targetId: 'boulangerie',
-        text: "Départ devant la gare. Va tout droit, prends la 1re rue à droite (Avenue de la Boétie) et arrête-toi en face de l'hôpital."
+        targetId: 'cafe',
+        text: "Départ devant la gare. Va tout droit, prends la 3e rue à droite (Allée des Tilleuls) et la 1ère à gauche. Ta destination est sur ta droite, juste avant la rue de la Salamandre."
       },
       {
         startId: 'parc',
         startFacing: 'RIGHT',
-        targetId: 'hopital',
-        text: "Départ devant le parc. Va jusqu'à l'intersection, tourne à gauche dans l'Avenue de la Boétie et arrête-toi avant la gare."
+        targetId: 'musee',
+        text: "Départ devant le parc. Tourne à gauche dans l'Avenue de la Boétie puis à droite, rue des Consuls. Avance et arrête-toi juste avant le feu rouge. Ta destination est sur ta gauche."
       },
       {
         startId: 'musee',
         startFacing: 'RIGHT',
-        targetId: 'cafe',
-        text: "Départ devant le musée. Prends la 1re rue à droite (Allée des Tilleuls), puis à la prochaine intersection tourne à gauche (Rue du Marché) et arrête-toi en face de la station de métro."
+        targetId: 'pharmacie',
+        text: "Départ devant le musée. Prends la 2e rue à droite (Rue de la Salamandre), puis à la prochaine intersection continue tout droit et tourne à droite après le pont. Ta destination est sur ta droite."
       },
       {
         startId: 'marche',
@@ -798,31 +828,31 @@
         startId: 'cinema',
         startFacing: 'RIGHT',
         targetId: 'ecole',
-        text: "Départ devant le cinéma. Prends la 1re rue à droite (Avenue de la Boétie), puis tourne à gauche dans la Rue Moustache et arrête-toi après le banc."
+        text: "Départ devant le cinéma. Prends la 1re rue à droite (Avenue de la Boétie), puis tourne à gauche dans la Rue Moustache et arrête-toi juste après le banc."
       },
       {
         startId: 'universite',
         startFacing: 'LEFT',
-        targetId: 'bibliotheque',
-        text: "Départ devant l'université. Avance tout droit sur la Rue Moustache et arrête-toi avant le banc."
+        targetId: 'banque',
+        text: "Départ devant l'université. Avance tout droit sur la Rue Moustache et tourne rue Voltaire. Traverse le pont puis prends la première à droite. Ta destination est sur ta gauche."
       },
       {
         startId: 'pharmacie',
         startFacing: 'LEFT',
         targetId: 'supermarche',
-        text: "Départ devant la pharmacie. Prends la 1re rue à gauche (Allée des Tilleuls), tourne à droite dans la Rue Moustache, prends la 2e rue à droite (Avenue de la Boétie) et arrête-toi en face du cinéma."
+        text: "Départ devant la pharmacie. Prends la 1re rue à gauche (Allée des Tilleuls), tourne à droite dans la Rue Moustache, prends la 2e rue à droite (Avenue de la Boétie) et tourne en face du cinéma. Ta destination est sur ta gauche."
       },
       {
         startId: 'banque',
         startFacing: 'RIGHT',
         targetId: 'metro',
-        text: "Départ devant la banque. Avance tout droit sur la Rue du Marché, passe la fontaine et arrête-toi en face du café."
+        text: "Départ devant la banque. Avance tout droit sur la Rue du Marché, tourne à gauche après la fontaine puis prends la première à droite. Ta destination est sur ta gauche."
       },
       {
         startId: 'ecole',
         startFacing: 'LEFT',
         targetId: 'hotel',
-        text: "Départ devant l'école. Prends la 1re rue à droite (Avenue de la Boétie), continue tout droit et traverse le pont, puis prends la 2e rue à droite (Rue des Consuls) et arrête-toi après la gare."
+        text: "Départ devant l'école. Prends la 1re rue à droite (Avenue de la Boétie), continue tout droit et traverse le pont, puis prends la 1re rue à droite (Rue des Consuls) et arrête-toi à côté de la boulangerie."
       }
     ];
 
@@ -912,6 +942,8 @@
 
     let activeCat = null;
     let catDone = false;
+    let catWins = 0;
+    let hasCatWithFrog = false;
 
     // =====================================================================
     // INITIALISATION
@@ -935,7 +967,6 @@
     function populateDropdowns() {
       const m1Sel = document.getElementById('m1SelectArrival');
       const targetSel = document.getElementById('targetSel');
-      const streetSel = document.getElementById('streetSel');
 
       const sortedPlaces = [...PLACES].sort((a, b) => a.name.localeCompare(b.name, 'fr'));
       sortedPlaces.forEach(p => {
@@ -951,13 +982,6 @@
         opt.value = item.id;
         opt.textContent = `${item.icon} ${item.name}`;
         targetSel.appendChild(opt);
-      });
-
-      ALL_STREET_NAMES.forEach(st => {
-        const opt = document.createElement('option');
-        opt.value = st;
-        opt.textContent = st;
-        streetSel.appendChild(opt);
       });
     }
 
@@ -1074,6 +1098,9 @@
 
       // 8. Jean-Michel la Grenouille (4 orientations)
       drawFrogCharacter();
+
+      // 9. Animation d'éclaboussure quand Jean-Michel tombe dans l'eau
+      drawSplashEffect();
     }
 
     function drawBlockedSegmentDecor(gx, gy) {
@@ -1194,7 +1221,7 @@
       const cy = lm.by * ch + ch / 2;
       const r = Math.min(cw, ch) * 0.34;
 
-      ctx.fillStyle = '#FFFFFF';
+      ctx.fillStyle = lm.id === 'mere_michel' ? '#FEF3C7' : '#FFFFFF';
       ctx.strokeStyle = '#1E293B';
       ctx.lineWidth = 2;
       ctx.beginPath();
@@ -1226,7 +1253,7 @@
       const pillX = cx - pillW / 2;
       const pillY = lm.by * ch + ch - pillH - 1.5;
 
-      ctx.fillStyle = '#FFFFFF';
+      ctx.fillStyle = lm.id === 'mere_michel' ? '#FEF3C7' : '#FFFFFF';
       ctx.strokeStyle = '#1E293B';
       ctx.lineWidth = 1.2;
       roundRect(ctx, pillX, pillY, pillW, pillH, 3.5, true, true);
@@ -1260,6 +1287,7 @@
     }
 
     function drawHighlights() {
+      if (mode === 3) return;
       const m = mode === 1 ? currentM1 : currentM2;
       if (!m) return;
 
@@ -1426,6 +1454,26 @@
       }
 
       ctx.restore();
+
+      if (hasCatWithFrog) {
+        ctx.save();
+        const catX = cx + r * 0.72;
+        const catY = cy + r * 0.42;
+        const badgeR = Math.max(8, r * 0.48);
+        ctx.fillStyle = '#FEF3C7';
+        ctx.strokeStyle = '#1E293B';
+        ctx.lineWidth = 1.6;
+        ctx.beginPath();
+        ctx.arc(catX, catY, badgeR, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+
+        ctx.font = `${Math.max(11, Math.round(badgeR * 1.45))}px sans-serif`;
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText('🐱', catX, catY + 1);
+        ctx.restore();
+      }
     }
 
     function roundRect(c, x, y, w, h, rad, fill, stroke) {
@@ -1440,37 +1488,161 @@
       if (stroke) c.stroke();
     }
 
-    function toggleGrandmaSpeech() {
+    let splashAnim = null;
+
+    function drawSplashEffect() {
+      if (!splashAnim) return;
+      const { x, y, progress } = splashAnim;
+      const cx = x * cw + cw / 2;
+      const cy = y * ch + ch / 2;
+      const maxR = Math.min(cw, ch) * 0.72;
+
+      ctx.save();
+      // Ondes concentriques dans l'eau
+      for (let i = 0; i < 2; i++) {
+        const p = Math.max(0, Math.min(1, progress * 1.2 - i * 0.2));
+        if (p > 0) {
+          ctx.strokeStyle = `rgba(255, 255, 255, ${1 - p})`;
+          ctx.lineWidth = 3 * (1 - p * 0.5);
+          ctx.beginPath();
+          ctx.ellipse(cx, cy + 4, maxR * (0.25 + p * 0.75), maxR * 0.45 * (0.25 + p * 0.75), 0, 0, Math.PI * 2);
+          ctx.stroke();
+        }
+      }
+
+      // Gouttes d'eau qui jaillissent en arc de cercle
+      const droplets = [
+        { ang: -Math.PI * 0.85, dist: 0.9 },
+        { ang: -Math.PI * 0.65, dist: 1.15 },
+        { ang: -Math.PI * 0.5,  dist: 1.25 },
+        { ang: -Math.PI * 0.35, dist: 1.15 },
+        { ang: -Math.PI * 0.15, dist: 0.9 }
+      ];
+      droplets.forEach(d => {
+        const jump = Math.sin(progress * Math.PI);
+        const dx = Math.cos(d.ang) * maxR * d.dist * progress;
+        const dy = Math.sin(d.ang) * maxR * d.dist * jump;
+        const dropR = Math.max(2, 4.5 * (1 - progress * 0.5));
+        ctx.fillStyle = '#E0F2FE';
+        ctx.strokeStyle = '#0284C7';
+        ctx.lineWidth = 1.5;
+        ctx.beginPath();
+        ctx.arc(cx + dx, cy + dy, dropR, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+      });
+
+      // Texte "SPLASH !"
+      if (progress < 0.85) {
+        const fSize = Math.max(11, Math.round(cw * 0.24));
+        ctx.font = `800 ${fSize}px Fredoka, sans-serif`;
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        const ty = cy - maxR * 0.45 - progress * 14;
+        ctx.lineWidth = 3;
+        ctx.strokeStyle = '#1E293B';
+        ctx.strokeText('SPLASH ! 💦', cx, ty);
+        ctx.fillStyle = '#38BDF8';
+        ctx.fillText('SPLASH ! 💦', cx, ty);
+      }
+      ctx.restore();
+    }
+
+    function openGrandmaSpeech(lm, customText = "« J'ai perdu mon chat ! »") {
       const bubble = document.getElementById('grandmaBubble');
-      bubble.classList.toggle('hidden');
+      document.getElementById('grandmaSpeechText').textContent = customText;
+      const leftPx = Math.max(8, Math.min(canvas.clientWidth - 268, lm.bx * cw - 20));
+      const topPx = Math.max(8, (lm.by - 1) * ch - 12);
+      bubble.style.left = `${leftPx}px`;
+      bubble.style.top = `${topPx}px`;
+      bubble.classList.remove('hidden');
+      bubble.classList.remove('animate-modal');
+      void bubble.offsetWidth;
+      bubble.classList.add('animate-modal');
+    }
+
+    function checkDeliverCatToGrandma() {
+      if (!hasCatWithFrog) return;
+      const grandma = LANDMARKS.find(l => l.id === 'mere_michel');
+      if (!grandma) return;
+      const dist = Math.abs(frog.x - grandma.doorX) + Math.abs(frog.y - grandma.doorY);
+      if (dist <= 1) {
+        hasCatWithFrog = false;
+        catWins = 0;
+        drawMap();
+        openGrandmaSpeech(grandma, "« Oh, vous avez retrouvé mon chat ! Merci ! »");
+        setTimeout(() => {
+          const bubble = document.getElementById('grandmaBubble');
+          if (!bubble.classList.contains('hidden')) {
+            openGrandmaSpeech(grandma, "« Oh non ! Il s'est encore enfui ! »");
+          }
+        }, 2600);
+      }
     }
 
     function closeGrandmaSpeech() {
       document.getElementById('grandmaBubble').classList.add('hidden');
     }
 
-    function triggerWaterFall(notifyElId) {
+    function triggerWaterFall(notifyElId, waterX, waterY) {
+      isAnimating = true;
       const wrap = document.getElementById('mapWrapper');
       wrap.classList.remove('animate-splash');
       void wrap.offsetWidth;
       wrap.classList.add('animate-splash');
 
-      resetFrogToStart();
+      if (typeof waterX === 'number' && typeof waterY === 'number') {
+        frog.x = waterX;
+        frog.y = waterY;
+      }
+
+      if (mode === 3) notifyElId = 'm3Feedback';
       if (notifyElId) {
         const fb = document.getElementById(notifyElId);
         fb.classList.remove('hidden', 'bg-mint/30', 'bg-sunny/50');
         fb.classList.add('bg-coral/20');
-        fb.textContent = "Splash ! La grenouille est tombée dans l'eau et retourne au départ.";
+        fb.textContent = "Splash ! Jean-Michel est tombé dans l'eau et retourne au départ.";
       }
+
+      const startTime = performance.now();
+      const duration = 750;
+
+      function stepSplash(now) {
+        const elapsed = now - startTime;
+        const progress = Math.min(1, elapsed / duration);
+        splashAnim = { x: frog.x, y: frog.y, progress };
+        drawMap();
+
+        if (progress < 1) {
+          requestAnimationFrame(stepSplash);
+        } else {
+          splashAnim = null;
+          isAnimating = false;
+          resetFrogToStart();
+        }
+      }
+
+      requestAnimationFrame(stepSplash);
     }
 
-    // Clic sur un bâtiment : inspecter ou sélectionner en Mode 1
+    // Clic sur un bâtiment ou sur La mère Michel
     canvas.addEventListener('click', (e) => {
       const rect = canvas.getBoundingClientRect();
       const gx = Math.floor((e.clientX - rect.left) / cw);
       const gy = Math.floor((e.clientY - rect.top) / ch);
 
       const item = ALL_ITEMS.find(t => t.bx === gx && t.by === gy);
+      if (item && item.id === 'mere_michel') {
+        closeInspector();
+        if (hasCatWithFrog && (Math.abs(frog.x - item.doorX) + Math.abs(frog.y - item.doorY) <= 1)) {
+          checkDeliverCatToGrandma();
+        } else {
+          openGrandmaSpeech(item);
+        }
+        return;
+      }
+
+      closeGrandmaSpeech();
       if (item) {
         showInspector(item);
         if (mode === 1 && PLACES.some(p => p.id === item.id)) {
@@ -1519,7 +1691,7 @@
       const ny = frog.y + v.dy * mult;
 
       if (isWaterHazard(nx, ny)) {
-        triggerWaterFall('m1Feedback');
+        triggerWaterFall('m1Feedback', nx, ny);
         return;
       }
 
@@ -1527,6 +1699,7 @@
         frog.x = nx;
         frog.y = ny;
         drawMap();
+        checkDeliverCatToGrandma();
       }
     }
 
@@ -1537,7 +1710,7 @@
       const ny = frog.y + DIRS[absDir].dy;
 
       if (isWaterHazard(nx, ny)) {
-        triggerWaterFall('m1Feedback');
+        triggerWaterFall('m1Feedback', nx, ny);
         return;
       }
 
@@ -1546,6 +1719,7 @@
         frog.y = ny;
       }
       drawMap();
+      checkDeliverCatToGrandma();
     }
 
     function handleKeyboard(e) {
@@ -1563,19 +1737,32 @@
       mode = m;
       const b1 = document.getElementById('modeBtn1');
       const b2 = document.getElementById('modeBtn2');
+      const b3 = document.getElementById('modeBtn3');
       const p1 = document.getElementById('panelMode1');
       const p2 = document.getElementById('panelMode2');
+      const p3 = document.getElementById('panelMode3');
+      const instrBox = document.getElementById('mapInstructionBox');
+
+      b1.classList.remove('mode-active');
+      b2.classList.remove('mode-active');
+      b3.classList.remove('mode-active');
+      p1.classList.add('hidden');
+      p2.classList.add('hidden');
+      p3.classList.add('hidden');
 
       if (mode === 1) {
         b1.classList.add('mode-active');
-        b2.classList.remove('mode-active');
         p1.classList.remove('hidden');
-        p2.classList.add('hidden');
-      } else {
+        instrBox.classList.remove('hidden');
+      } else if (mode === 2) {
         b2.classList.add('mode-active');
-        b1.classList.remove('mode-active');
         p2.classList.remove('hidden');
-        p1.classList.add('hidden');
+        instrBox.classList.remove('hidden');
+      } else {
+        b3.classList.add('mode-active');
+        p3.classList.remove('hidden');
+        instrBox.classList.add('hidden');
+        document.getElementById('m3Feedback').classList.add('hidden');
       }
       resetFrogToStart();
       refreshTopInstruction();
@@ -1583,6 +1770,7 @@
     }
 
     function refreshTopInstruction() {
+      if (mode === 3) return;
       const el = document.getElementById('mapTopInstruction');
       if (mode === 1 && currentM1) {
         el.textContent = currentM1.text;
@@ -1593,6 +1781,13 @@
 
     function resetFrogToStart() {
       if (isAnimating) return;
+      if (mode === 3) {
+        frog.x = 1;
+        frog.y = 1;
+        frog.facing = 'RIGHT';
+        drawMap();
+        return;
+      }
       const m = mode === 1 ? currentM1 : currentM2;
       if (!m) return;
       const st = ALL_ITEMS.find(t => t.id === m.startId);
@@ -1605,7 +1800,8 @@
     function nextMission() {
       if (isAnimating) return;
       if (mode === 1) loadM1();
-      else loadM2();
+      else if (mode === 2) loadM2();
+      else resetFrogToStart();
     }
 
     let lastM1 = -1;
@@ -1693,12 +1889,23 @@
     }
 
     function addCmdStraight() {
-      btnCommands.push({ type: 'STRAIGHT', label: `${getVerb()} tout droit` });
+      const verb = getVerb();
+      if (verb === 'Tourne') {
+        const fb = document.getElementById('m2Feedback');
+        fb.classList.remove('hidden', 'bg-mint/30', 'bg-sunny/50');
+        fb.classList.add('bg-coral/20');
+        fb.textContent = "On ne peut pas tourner tout droit !";
+        return;
+      }
+      btnCommands.push({ type: 'STRAIGHT', label: `${verb} tout droit` });
       renderCmdList();
     }
 
     function addCmdTurn(side) {
-      btnCommands.push({ type: 'TURN', side, label: `Tourne ${side === 'left' ? 'à gauche' : 'à droite'}` });
+      const verb = getVerb();
+      const sideTxt = side === 'left' ? 'à gauche' : 'à droite';
+      const label = verb === 'Prends' ? `Prends ${sideTxt}` : `Tourne ${sideTxt}`;
+      btnCommands.push({ type: 'TURN', side, label });
       renderCmdList();
     }
 
@@ -1714,12 +1921,12 @@
 
     function addCmdOrdinal(side) {
       const ord = parseInt(document.getElementById('ordSel').value, 10);
-      const ordTxt = ord === 1 ? 'la 1re rue' : `la ${ord}e rue`;
+      const ordTxt = ord === 1 ? 'la 1ere' : `la ${ord}e`;
       btnCommands.push({
         type: 'ORDINAL_TURN',
         ordinal: ord,
         side,
-        label: `${getVerb()} ${ordTxt} ${side === 'left' ? 'à gauche' : 'à droite'}`
+        label: `Prends ${ordTxt} ${side === 'left' ? 'à gauche' : 'à droite'}`
       });
       renderCmdList();
     }
@@ -1741,7 +1948,7 @@
       if (prep === 'apres') lbl = `après ${item.name}`;
       if (prep === 'enface') lbl = `en face ${item.du}`;
 
-      btnCommands.push({ type: 'SPATIAL', prep, targetId: tid, label: lbl });
+      btnCommands.push({ type: 'SPATIAL', prep, targetId: tid, verb: getVerb(), label: lbl });
       renderCmdList();
     }
 
@@ -1770,8 +1977,39 @@
       });
     }
 
+    function normFr(str) {
+      return (str || '')
+        .toLowerCase()
+        .normalize('NFD')
+        .replace(/[\u0300-\u036f]/g, '')
+        .replace(/['’]/g, "'")
+        .replace(/\s+/g, ' ')
+        .trim();
+    }
+
+    function detectStreetInText(s) {
+      const sorted = [...ALL_STREET_NAMES].sort((a, b) => b.length - a.length);
+      for (const st of sorted) {
+        const stNorm = normFr(st);
+        if (s.includes(stNorm)) return st;
+        const shortNorm = stNorm.replace(/^(rue|avenue|allee)\s+(de la |de l'|des |du |d')?/, '');
+        if (shortNorm.length >= 4 && new RegExp(`\b${shortNorm.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}\b`).test(s)) {
+          return st;
+        }
+      }
+      return null;
+    }
+
+    function detectPrepInText(s) {
+      if (/\b(?:traverser|traverse|franchir|franchis|passe|passer|apres)\b/.test(s)) return 'apres';
+      if (/\bavant\b/.test(s)) return 'avant';
+      if (/\ben face\b/.test(s)) return 'enface';
+      if (/\b(?:jusqu'a|jusqu'au|jusqua|jusquau|jusque)\b/.test(s)) return 'jusqua';
+      return null;
+    }
+
     function parseFreeFrench(raw) {
-      const clean = raw.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+      const clean = normFr(raw);
       const parts = clean.split(/[,.;!\n]+|\b(?:puis|ensuite|et)\b/);
       const cmds = [];
 
@@ -1791,36 +2029,25 @@
 
         // Traverser le pont
         if (s.includes('pont')) {
-          cmds.push({ type: 'SPATIAL', prep: 'apres', targetId: 'pont' });
+          const prep = detectPrepInText(s) || 'apres';
+          cmds.push({ type: 'SPATIAL', prep, targetId: 'pont' });
           return;
         }
 
-        // Nom de rue
-        let foundStreet = null;
-        for (const st of ALL_STREET_NAMES) {
-          const stNorm = st.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
-          const lastWord = stNorm.split(' ').pop();
-          if (s.includes(stNorm) || (lastWord.length > 4 && s.includes(lastWord) && (s.includes('rue') || s.includes('avenue') || s.includes('allee')))) {
-            foundStreet = st;
-            break;
-          }
-        }
+        // Nom de rue (avec ou sans avant / après / traverser / jusqu'à)
+        const foundStreet = detectStreetInText(s);
         if (foundStreet) {
-          const explicitSide = s.includes('gauche') ? 'left' : (s.includes('droite') ? 'right' : null);
-          cmds.push({ type: 'STREET', street: foundStreet, explicitSide });
+          const prep = detectPrepInText(s) || 'jusqua';
+          cmds.push({ type: 'STREET_TARGET', street: foundStreet, prep });
+          return;
         }
 
-        // Repère spatial (jusqu'à / avant / après / en face)
-        let prep = null;
-        if (/\b(?:jusqu'a|jusqu'au|jusqua|jusquau)\b/.test(s)) prep = 'jusqua';
-        else if (/\bavant\b/.test(s)) prep = 'avant';
-        else if (/\bapres\b/.test(s)) prep = 'apres';
-        else if (/\ben face\b/.test(s)) prep = 'enface';
-
+        // Repère spatial sur un lieu / repère (jusqu'à / avant / après / traverser / en face)
+        const prep = detectPrepInText(s);
         if (prep) {
           const sorted = [...ALL_ITEMS].sort((a, b) => b.name.length - a.name.length);
           for (const item of sorted) {
-            const iNorm = item.name.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/^l'|^le |^la /, '');
+            const iNorm = normFr(item.name).replace(/^l'|^le |^la /, '');
             if (s.includes(iNorm)) {
               cmds.push({ type: 'SPATIAL', prep, targetId: item.id });
               return;
@@ -1828,7 +2055,7 @@
           }
         }
 
-        if (!foundStreet && (s.includes('gauche') || s.includes('droite'))) {
+        if (s.includes('gauche') || s.includes('droite')) {
           const side = s.includes('gauche') ? 'left' : 'right';
           if (s.includes('prochaine') || s.includes('intersection')) {
             cmds.push({ type: 'ORDINAL_TURN', ordinal: 1, side });
@@ -1838,7 +2065,7 @@
           return;
         }
 
-        if (!foundStreet && (s.includes('tout droit') || s.includes('avance') || s.includes('continue'))) {
+        if (s.includes('tout droit') || s.includes('avance') || s.includes('continue')) {
           cmds.push({ type: 'STRAIGHT' });
         }
       });
@@ -1852,42 +2079,92 @@
       return side === 'right' ? order[(idx + 1) % 4] : order[(idx + 3) % 4];
     }
 
-    function getSpatialGoal(item, sx, sy, sf, prep) {
+    function getItemStreets(item) {
+      const streets = new Set();
+      if (item.streetName) streets.add(item.streetName);
+      if (typeof item.doorX === 'number' && typeof item.doorY === 'number') {
+        getStreetNamesAt(item.doorX, item.doorY).forEach(s => streets.add(s));
+      }
+      return Array.from(streets);
+    }
+
+    function isSameStreetAsFrog(item, fx, fy) {
+      const frogStreets = getStreetNamesAt(fx, fy);
+      if (frogStreets.length === 0) return false;
+      const itemStreets = getItemStreets(item);
+      return itemStreets.some(s => frogStreets.includes(s));
+    }
+
+    function isVasPrendsJusquaCommand(cmd) {
+      if (!cmd || cmd.type !== 'SPATIAL' || cmd.prep !== 'jusqua') return false;
+      if (!cmd.verb) return true; // En rédaction libre (ex: "jusqu'à la poste"), on applique la règle
+      return cmd.verb === 'Vas' || cmd.verb === 'Prends';
+    }
+
+    function getSpatialGoal(item, sx, sy, sf, prep, lastMoveVec) {
       const dx = item.doorX;
       const dy = item.doorY;
-      if (prep === 'jusqua') return { gx: dx, gy: dy };
+      if (prep === 'jusqua' || prep === 'enface') return { gx: dx, gy: dy };
 
-      if (prep === 'enface') {
-        const opp = {
-          TOP: { dx: 0, dy: -1 },
-          BOTTOM: { dx: 0, dy: 1 },
-          LEFT: { dx: -1, dy: 0 },
-          RIGHT: { dx: 1, dy: 0 }
-        }[item.doorSide];
-        const ax = dx + opp.dx;
-        const ay = dy + opp.dy;
-        return isStreet(ax, ay) ? { gx: ax, gy: ay } : { gx: dx, gy: dy };
-      }
-
-      let vec = DIRS[sf];
-      if (dx !== sx || dy !== sy) {
-        const ddx = Math.sign(dx - sx);
-        const ddy = Math.sign(dy - sy);
-        if (ddx !== 0 && ddy === 0) vec = { dx: ddx, dy: 0 };
-        else if (ddy !== 0 && ddx === 0) vec = { dx: 0, dy: ddy };
-      }
+      // Direction du mouvement précédent, ou orientation actuelle de Jean-Michel s'il n'y a pas encore eu de déplacement
+      const vec = lastMoveVec || DIRS[sf];
 
       if (prep === 'avant') {
         const bx = dx - vec.dx;
         const by = dy - vec.dy;
-        return isStreet(bx, by) ? { gx: bx, gy: by } : { gx: dx, gy: dy };
+        return { gx: bx, gy: by, invalid: !isStreet(bx, by) };
       }
       if (prep === 'apres') {
         const ax = dx + vec.dx;
         const ay = dy + vec.dy;
-        return isStreet(ax, ay) ? { gx: ax, gy: ay } : { gx: dx, gy: dy };
+        return { gx: ax, gy: ay, invalid: !isStreet(ax, ay) };
       }
       return { gx: dx, gy: dy };
+    }
+
+    function findStreetCells(streetName) {
+      const cells = [];
+      for (let y = 0; y < ROWS; y++) {
+        for (let x = 0; x < COLS; x++) {
+          if (isStreet(x, y) && getStreetNamesAt(x, y).includes(streetName)) {
+            cells.push({ x, y });
+          }
+        }
+      }
+      return cells;
+    }
+
+    function getStreetGoal(streetName, sx, sy, sf, prep, lastMoveVec) {
+      const cells = findStreetCells(streetName);
+      if (cells.length === 0) return null;
+
+      // Choisir la cellule de la rue la plus proche de la position actuelle
+      let best = cells[0];
+      let bestDist = Math.abs(best.x - sx) + Math.abs(best.y - sy);
+      for (const c of cells) {
+        const d = Math.abs(c.x - sx) + Math.abs(c.y - sy);
+        if (d < bestDist) {
+          best = c;
+          bestDist = d;
+        }
+      }
+
+      if (prep === 'jusqua' || prep === 'enface') {
+        return { gx: best.x, gy: best.y, invalid: false };
+      }
+
+      const vec = lastMoveVec || DIRS[sf];
+      if (prep === 'avant') {
+        const bx = best.x - vec.dx;
+        const by = best.y - vec.dy;
+        return { gx: bx, gy: by, anchor: best, invalid: !isStreet(bx, by) };
+      }
+      if (prep === 'apres') {
+        const ax = best.x + vec.dx;
+        const ay = best.y + vec.dy;
+        return { gx: ax, gy: ay, anchor: best, invalid: !isStreet(ax, ay) };
+      }
+      return { gx: best.x, gy: best.y, invalid: false };
     }
 
     function bfsStreet(sx, sy, sf, gx, gy) {
@@ -1917,30 +2194,100 @@
       let sx = frog.x;
       let sy = frog.y;
       let sf = frog.facing;
+      let lastMoveVec = null;
       const trace = [];
+
+      const pushMove = (nx, ny, nf) => {
+        const ddx = nx - sx;
+        const ddy = ny - sy;
+        if (ddx !== 0 || ddy !== 0) {
+          lastMoveVec = { dx: Math.sign(ddx), dy: Math.sign(ddy) };
+        }
+        sx = nx;
+        sy = ny;
+        sf = nf;
+        trace.push({ x: sx, y: sy, facing: sf });
+      };
 
       for (let i = 0; i < commands.length; i++) {
         const cmd = commands[i];
         const nxt = commands[i + 1];
 
         if (cmd.type === 'STRAIGHT') {
-          if (nxt && (nxt.type === 'ORDINAL_TURN' || nxt.type === 'SPATIAL' || nxt.type === 'STREET')) {
+          if (nxt && (nxt.type === 'ORDINAL_TURN' || nxt.type === 'SPATIAL' || nxt.type === 'STREET' || nxt.type === 'STREET_TARGET')) {
             continue;
           }
           let steps = 0;
           while (true) {
             const nx = sx + DIRS[sf].dx;
             const ny = sy + DIRS[sf].dy;
+            if (isWaterHazard(nx, ny)) {
+              pushMove(nx, ny, sf);
+              return trace;
+            }
             if (!isStreet(nx, ny)) break;
-            sx = nx;
-            sy = ny;
+            pushMove(nx, ny, sf);
             steps++;
-            trace.push({ x: sx, y: sy, facing: sf });
             if (isIntersection(sx, sy) && steps >= 1) break;
           }
         } else if (cmd.type === 'TURN') {
-          sf = turnRel(sf, cmd.side);
-          trace.push({ x: sx, y: sy, facing: sf });
+          const prevX = sx;
+          const prevY = sy;
+          const prevF = sf;
+          const prevMoveVec = lastMoveVec ? { ...lastMoveVec } : null;
+
+          const turnedF = turnRel(sf, cmd.side);
+          trace.push({ x: sx, y: sy, facing: turnedF });
+
+          const nx = sx + DIRS[turnedF].dx;
+          const ny = sy + DIRS[turnedF].dy;
+
+          if (isWaterHazard(nx, ny)) {
+            pushMove(nx, ny, turnedF);
+            return trace;
+          }
+
+          if (isStreet(nx, ny)) {
+            sf = turnedF;
+            pushMove(nx, ny, sf);
+          } else {
+            // Blocage / action impossible : revenir à la position précédente,
+            // avancer d'une case, puis orienter dans la direction demandée et avancer d'une case.
+            sx = prevX;
+            sy = prevY;
+            sf = prevF;
+            lastMoveVec = prevMoveVec;
+            trace.push({ x: sx, y: sy, facing: sf });
+
+            const fwdX = sx + DIRS[sf].dx;
+            const fwdY = sy + DIRS[sf].dy;
+            if (isWaterHazard(fwdX, fwdY)) {
+              pushMove(fwdX, fwdY, sf);
+              return trace;
+            }
+            if (isStreet(fwdX, fwdY)) {
+              pushMove(fwdX, fwdY, sf);
+            } else {
+              trace.push({ x: fwdX, y: fwdY, facing: sf, offStreet: true });
+              return trace;
+            }
+
+            sf = turnedF;
+            trace.push({ x: sx, y: sy, facing: sf });
+
+            const afterX = sx + DIRS[sf].dx;
+            const afterY = sy + DIRS[sf].dy;
+            if (isWaterHazard(afterX, afterY)) {
+              pushMove(afterX, afterY, sf);
+              return trace;
+            }
+            if (isStreet(afterX, afterY)) {
+              pushMove(afterX, afterY, sf);
+            } else {
+              trace.push({ x: afterX, y: afterY, facing: sf, offStreet: true });
+              return trace;
+            }
+          }
         } else if (cmd.type === 'ORDINAL_TURN') {
           let passed = 0;
           let guard = 0;
@@ -1948,20 +2295,39 @@
             guard++;
             const nx = sx + DIRS[sf].dx;
             const ny = sy + DIRS[sf].dy;
+            if (isWaterHazard(nx, ny)) {
+              pushMove(nx, ny, sf);
+              return trace;
+            }
             if (!isStreet(nx, ny)) break;
-            sx = nx;
-            sy = ny;
-            trace.push({ x: sx, y: sy, facing: sf });
+            pushMove(nx, ny, sf);
             if (isIntersection(sx, sy)) passed++;
           }
           sf = turnRel(sf, cmd.side);
           trace.push({ x: sx, y: sy, facing: sf });
           const tx = sx + DIRS[sf].dx;
           const ty = sy + DIRS[sf].dy;
+          if (isWaterHazard(tx, ty)) {
+            pushMove(tx, ty, sf);
+            return trace;
+          }
           if (isStreet(tx, ty)) {
-            sx = tx;
-            sy = ty;
-            trace.push({ x: sx, y: sy, facing: sf });
+            pushMove(tx, ty, sf);
+          } else {
+            trace.push({ x: tx, y: ty, facing: sf, offStreet: true });
+            return trace;
+          }
+        } else if (cmd.type === 'STREET_TARGET') {
+          const goal = getStreetGoal(cmd.street, sx, sy, sf, cmd.prep || 'jusqua', lastMoveVec);
+          if (goal) {
+            if (goal.invalid && goal.anchor) {
+              const pathToAnchor = bfsStreet(sx, sy, sf, goal.anchor.x, goal.anchor.y);
+              pathToAnchor.forEach(p => pushMove(p.x, p.y, p.facing));
+              trace.push({ x: goal.gx, y: goal.gy, facing: sf, offStreet: true });
+              return trace;
+            }
+            const path = bfsStreet(sx, sy, sf, goal.gx, goal.gy);
+            path.forEach(p => pushMove(p.x, p.y, p.facing));
           }
         } else if (cmd.type === 'STREET') {
           let guard = 0;
@@ -1970,9 +2336,7 @@
             const nx = sx + DIRS[sf].dx;
             const ny = sy + DIRS[sf].dy;
             if (!isStreet(nx, ny)) break;
-            sx = nx;
-            sy = ny;
-            trace.push({ x: sx, y: sy, facing: sf });
+            pushMove(nx, ny, sf);
           }
           if (cmd.explicitSide) {
             sf = turnRel(sf, cmd.explicitSide);
@@ -1989,21 +2353,29 @@
           const stepX = sx + DIRS[sf].dx;
           const stepY = sy + DIRS[sf].dy;
           if (isStreet(stepX, stepY)) {
-            sx = stepX;
-            sy = stepY;
-            trace.push({ x: sx, y: sy, facing: sf });
+            pushMove(stepX, stepY, sf);
           }
         } else if (cmd.type === 'SPATIAL') {
           const item = ALL_ITEMS.find(t => t.id === cmd.targetId);
           if (item) {
-            const { gx, gy } = getSpatialGoal(item, sx, sy, sf, cmd.prep);
-            const path = bfsStreet(sx, sy, sf, gx, gy);
-            path.forEach(p => {
-              sx = p.x;
-              sy = p.y;
-              sf = p.facing;
-              trace.push({ x: sx, y: sy, facing: sf });
-            });
+            if (isVasPrendsJusquaCommand(cmd) && !isSameStreetAsFrog(item, sx, sy)) {
+              trace.push({
+                x: sx,
+                y: sy,
+                facing: sf,
+                cantSeePlace: item.name
+              });
+              return trace;
+            }
+            const goal = getSpatialGoal(item, sx, sy, sf, cmd.prep, lastMoveVec);
+            if (goal.invalid) {
+              const pathToDoor = bfsStreet(sx, sy, sf, item.doorX, item.doorY);
+              pathToDoor.forEach(p => pushMove(p.x, p.y, p.facing));
+              trace.push({ x: goal.gx, y: goal.gy, facing: sf, offStreet: true });
+              return trace;
+            }
+            const path = bfsStreet(sx, sy, sf, goal.gx, goal.gy);
+            path.forEach(p => pushMove(p.x, p.y, p.facing));
           }
         }
       }
@@ -2038,14 +2410,28 @@
 
       for (const s of trace) {
         await new Promise(r => setTimeout(r, 250));
-        if (isWaterHazard(s.x, s.y)) {
-          frog.x = s.x;
-          frog.y = s.y;
+        if (s.cantSeePlace) {
+          isAnimating = false;
           frog.facing = s.facing;
           drawMap();
-          await new Promise(r => setTimeout(r, 300));
+          const fb = document.getElementById('m2Feedback');
+          fb.classList.remove('hidden', 'bg-mint/30', 'bg-sunny/50');
+          fb.classList.add('bg-coral/20');
+          fb.textContent = `Je ne vois pas '${s.cantSeePlace}'`;
+          return;
+        }
+        if (isWaterHazard(s.x, s.y)) {
+          frog.facing = s.facing;
+          triggerWaterFall('m2Feedback', s.x, s.y);
+          return;
+        }
+        if (s.offStreet || !isStreet(s.x, s.y)) {
           isAnimating = false;
-          triggerWaterFall('m2Feedback');
+          const fb = document.getElementById('m2Feedback');
+          fb.classList.remove('hidden', 'bg-mint/30', 'bg-sunny/50');
+          fb.classList.add('bg-coral/20');
+          fb.textContent = "Oups ! Cette indication sort de la route. On recommence au départ !";
+          resetFrogToStart();
           return;
         }
         frog.x = s.x;
@@ -2055,6 +2441,7 @@
       }
 
       isAnimating = false;
+      checkDeliverCatToGrandma();
       const target = PLACES.find(p => p.id === currentM2.targetId);
       const dist = Math.abs(frog.x - target.doorX) + Math.abs(frog.y - target.doorY);
       const fb = document.getElementById('m2Feedback');
@@ -2114,10 +2501,19 @@
 
       if (val === activeCat.prep) {
         catDone = true;
+        catWins++;
         btn.classList.remove('bg-white');
         btn.classList.add('bg-mint');
         fb.classList.add('bg-mint/30');
-        fb.textContent = `Parfait ! « ${activeCat.sentence.replace('______', val)} »`;
+        if (catWins >= 3 && !hasCatWithFrog) {
+          hasCatWithFrog = true;
+          drawMap();
+          fb.textContent = `Parfait ! « ${activeCat.sentence.replace('______', val)} » — Tu as retrouvé le chat (3/3) ! Ramène-le vite à La mère Michel ! 🐱`;
+        } else if (!hasCatWithFrog) {
+          fb.textContent = `Parfait ! « ${activeCat.sentence.replace('______', val)} » (${catWins}/3 pour attraper le chat)`;
+        } else {
+          fb.textContent = `Parfait ! « ${activeCat.sentence.replace('______', val)} » — Le chat est déjà avec toi, ramène-le à La mère Michel !`;
+        }
       } else {
         btn.classList.remove('bg-white');
         btn.classList.add('bg-coral/30');
@@ -2170,9 +2566,11 @@
         return `<svg viewBox="0 0 320 170" class="w-full h-full">
           <rect width="320" height="170" fill="#EFF6FF"/>
           <rect y="140" width="320" height="30" fill="#CBD5E1"/>
-          ${cat(160, 82, 0.92)}
-          <rect x="105" y="88" width="110" height="54" rx="4" fill="#D97706" stroke="#1E293B" stroke-width="3"/>
-          <line x1="105" y1="104" x2="215" y2="104" stroke="#1E293B" stroke-width="2.5"/>
+          <polygon points="105,86 116,66 204,66 215,86" fill="#92400E" stroke="#1E293B" stroke-width="2.5" stroke-linejoin="round"/>
+          ${cat(160, 76, 0.85)}
+          <rect x="105" y="86" width="110" height="56" rx="4" fill="#D97706" stroke="#1E293B" stroke-width="3"/>
+          <line x1="160" y1="86" x2="160" y2="142" stroke="#92400E" stroke-width="2"/>
+          <line x1="105" y1="102" x2="215" y2="102" stroke="#1E293B" stroke-width="2.5"/>
         </svg>`;
       }
       if (type === 'behind_fountain') {
