@@ -79,15 +79,10 @@
           <p id="scene-intro" class="text-stone-600 mb-4"></p>
 
           <!-- Illustration principale (cliquable pour agrandir) -->
-          <div class="relative rounded-xl overflow-hidden border-2 border-stone-200 bg-stone-100 mb-5 group">
-            <img id="scene-image" src="" alt="Scène de crime"
-              onclick="openModal(this.src, 'Scène de crime')"
-              class="w-full h-auto object-cover max-h-[420px] zoomable" />
-            <button type="button" onclick="openModal(document.getElementById('scene-image').src, 'Scène de crime')"
-              class="absolute bottom-3 right-3 bg-stone-900/75 hover:bg-stone-900 text-white text-xs font-bold px-3 py-1.5 rounded-lg backdrop-blur-sm cursor-pointer">
-              🔍 Agrandir
-            </button>
-          </div>
+          <div class="rounded-xl overflow-hidden border-2 border-stone-200 bg-stone-100 mb-5">
+  <img id="scene-image" src="" alt="Scène de crime"
+    class="w-full h-auto object-cover max-h-[420px]" />
+</div>
 
           <!-- Indices textuels (affichés uniquement en Mode Facile) -->
           <div id="clues-list" class="grid grid-cols-1 sm:grid-cols-3 gap-3 mb-6"></div>
