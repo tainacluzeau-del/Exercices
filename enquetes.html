@@ -21,21 +21,43 @@
       background-size: 100% 28px;
       box-shadow: 0 10px 25px -5px rgba(45, 42, 38, 0.12);
     }
+    .zoomable {
+      cursor: zoom-in;
+      transition: transform 0.2s ease;
+    }
+    .zoomable:hover {
+      transform: scale(1.015);
+    }
   </style>
 </head>
 <body class="min-h-screen p-4 md:p-8">
 
   <div class="max-w-6xl mx-auto">
-    <!-- En-tête -->
-    <header class="mb-6 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
+    <!-- En-tête + Sélecteur de mode -->
+    <header class="mb-6 flex flex-col md:flex-row md:items-center md:justify-between gap-4">
       <div>
         <span class="inline-block bg-amber-200 text-amber-900 text-xs font-bold px-3 py-1 rounded-full uppercase tracking-wide mb-1">
           Jeu d'enquête FLE
         </span>
         <h1 class="text-3xl font-bold text-stone-800">Quand a eu lieu le meurtre ?</h1>
       </div>
-      <div id="case-badge" class="text-sm font-bold bg-stone-800 text-amber-50 px-4 py-2 rounded-xl self-start">
-        Enquête 1 / 1
+
+      <div class="flex flex-wrap items-center gap-3">
+        <!-- Boutons de mode -->
+        <div class="bg-stone-200 p-1 rounded-xl inline-flex">
+          <button id="btn-mode-easy" onclick="setMode('easy')"
+            class="px-3.5 py-1.5 rounded-lg text-sm font-bold transition cursor-pointer bg-white text-stone-900 shadow-sm">
+            Mode Facile
+          </button>
+          <button id="btn-mode-hard" onclick="setMode('hard')"
+            class="px-3.5 py-1.5 rounded-lg text-sm font-bold transition cursor-pointer text-stone-600 hover:text-stone-900">
+            Mode Enquêteur (notes)
+          </button>
+        </div>
+
+        <div id="case-badge" class="text-sm font-bold bg-stone-800 text-amber-50 px-4 py-2 rounded-xl">
+          Enquête 1 / 1
+        </div>
       </div>
     </header>
 
@@ -47,28 +69,39 @@
 
         <!-- ÉTAPE 1 : Scène de crime -->
         <section id="step-1">
-          <div class="flex items-center justify-between mb-4">
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
             <h2 class="text-2xl font-bold text-stone-800">Étape 1 : La scène de crime</h2>
-            <span class="text-xs font-semibold bg-rose-100 text-rose-800 px-3 py-1 rounded-full">Victime : <span id="victim-name"></span></span>
+            <span class="text-xs font-semibold bg-rose-100 text-rose-800 px-3 py-1 rounded-full">
+              Victime : <span id="victim-name"></span>
+            </span>
           </div>
 
           <p id="scene-intro" class="text-stone-600 mb-4"></p>
 
-          <!-- Illustration principale -->
-          <div class="rounded-xl overflow-hidden border-2 border-stone-200 bg-stone-100 mb-5">
-            <img id="scene-image" src="" alt="Scène de crime" class="w-full h-auto object-cover max-h-[420px]" />
+          <!-- Illustration principale (cliquable pour agrandir) -->
+          <div class="relative rounded-xl overflow-hidden border-2 border-stone-200 bg-stone-100 mb-5 group">
+            <img id="scene-image" src="" alt="Scène de crime"
+              onclick="openModal(this.src, 'Scène de crime')"
+              class="w-full h-auto object-cover max-h-[420px] zoomable" />
+            <button type="button" onclick="openModal(document.getElementById('scene-image').src, 'Scène de crime')"
+              class="absolute bottom-3 right-3 bg-stone-900/75 hover:bg-stone-900 text-white text-xs font-bold px-3 py-1.5 rounded-lg backdrop-blur-sm cursor-pointer">
+              🔍 Agrandir
+            </button>
           </div>
 
-          <!-- Indices textuels / rapport -->
+          <!-- Indices textuels (affichés uniquement en Mode Facile) -->
           <div id="clues-list" class="grid grid-cols-1 sm:grid-cols-3 gap-3 mb-6"></div>
 
           <!-- Formulaire pour noter dans le carnet -->
           <div class="bg-amber-50 border border-amber-200 rounded-xl p-5">
-            <h3 class="text-lg font-bold text-amber-950 mb-3">Note tes découvertes dans ton carnet :</h3>
-            <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 mb-4">
+            <h3 class="text-lg font-bold text-amber-950 mb-1">Note tes découvertes dans ton carnet :</h3>
+            <p id="mode-helper" class="text-xs text-amber-800 mb-4"></p>
+
+            <!-- CHAMPS MODE FACILE -->
+            <div id="form-easy" class="grid grid-cols-1 sm:grid-cols-3 gap-4 mb-4">
               <div>
-                <label for="input-season" class="block text-sm font-bold text-stone-700 mb-1">Saison</label>
-                <select id="input-season" class="w-full rounded-lg border border-stone-300 bg-white px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-amber-400">
+                <label for="easy-season" class="block text-sm font-bold text-stone-700 mb-1">Saison</label>
+                <select id="easy-season" class="w-full rounded-lg border border-stone-300 bg-white px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-amber-400">
                   <option value="">-- Choisir --</option>
                   <option value="Le printemps">Le printemps</option>
                   <option value="L'été">L'été</option>
@@ -78,12 +111,36 @@
                 </select>
               </div>
               <div>
-                <label for="input-date" class="block text-sm font-bold text-stone-700 mb-1">Date</label>
-                <input id="input-date" type="text" placeholder="ex: lundi 14 février" class="w-full rounded-lg border border-stone-300 bg-white px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-amber-400" />
+                <label for="easy-date" class="block text-sm font-bold text-stone-700 mb-1">Date</label>
+                <input id="easy-date" type="text" placeholder="ex : vendredi 3 mai"
+                  class="w-full rounded-lg border border-stone-300 bg-white px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-amber-400" />
               </div>
               <div>
-                <label for="input-time" class="block text-sm font-bold text-stone-700 mb-1">Moment / Heure</label>
-                <input id="input-time" type="text" placeholder="ex: après-midi (15h10)" class="w-full rounded-lg border border-stone-300 bg-white px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-amber-400" />
+                <label for="easy-time" class="block text-sm font-bold text-stone-700 mb-1">Moment / Heure</label>
+                <input id="easy-time" type="text" placeholder="ex : le matin (8h00)"
+                  class="w-full rounded-lg border border-stone-300 bg-white px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-amber-400" />
+              </div>
+            </div>
+
+            <!-- CHAMPS MODE ENQUÊTEUR (Écrire ses notes : c'est ... car ...) -->
+            <div id="form-hard" class="hidden space-y-3 mb-4">
+              <div>
+                <label for="hard-season" class="block text-sm font-bold text-stone-700 mb-1">Saison</label>
+                <input id="hard-season" type="text"
+                  placeholder="ex : C'est l'automne car il y a des feuilles jaunes par la fenêtre."
+                  class="w-full rounded-lg border border-stone-300 bg-white px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-amber-400" />
+              </div>
+              <div>
+                <label for="hard-date" class="block text-sm font-bold text-stone-700 mb-1">Date</label>
+                <input id="hard-date" type="text"
+                  placeholder="ex : C'est le vendredi 3 mai car le journal affiche cette date."
+                  class="w-full rounded-lg border border-stone-300 bg-white px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-amber-400" />
+              </div>
+              <div>
+                <label for="hard-time" class="block text-sm font-bold text-stone-700 mb-1">Moment / Heure</label>
+                <input id="hard-time" type="text"
+                  placeholder="ex : C'est le matin car il y a un croissant et un café chaud."
+                  class="w-full rounded-lg border border-stone-300 bg-white px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-amber-400" />
               </div>
             </div>
 
@@ -106,7 +163,7 @@
           </div>
 
           <p class="text-stone-600 mb-5">
-            Compare l'alibi et la preuve de chaque personnage avec les notes de ton carnet. Cet alibi <strong>innocente-t-il</strong> la personne ?
+            Compare l'alibi et la preuve de chaque personnage avec les notes de ton carnet. Clique sur une image pour l'agrandir. Cet alibi <strong>innocente-t-il</strong> la personne ?
           </p>
 
           <div id="suspects-container" class="space-y-5 mb-6"></div>
@@ -163,32 +220,43 @@
     </div>
   </div>
 
+  <!-- MODALE D'AGRANDISSEMENT DES IMAGES (LIGHTBOX) -->
+  <div id="image-modal" onclick="closeModal()"
+    class="fixed inset-0 bg-stone-950/85 z-50 hidden items-center justify-center p-4 backdrop-blur-sm">
+    <div onclick="event.stopPropagation()" class="relative max-w-4xl w-full bg-white rounded-2xl p-3 shadow-2xl">
+      <div class="flex items-center justify-between px-2 pb-2">
+        <span id="modal-caption" class="font-display font-bold text-stone-800 text-lg"></span>
+        <button onclick="closeModal()" class="bg-stone-200 hover:bg-stone-300 text-stone-800 font-bold px-3 py-1 rounded-lg text-sm cursor-pointer">
+          ✕ Fermer
+        </button>
+      </div>
+      <div class="flex justify-center bg-stone-50 rounded-xl overflow-hidden max-h-[80vh]">
+        <img id="modal-img" src="" alt="Indice agrandi" class="max-h-[80vh] w-auto object-contain" />
+      </div>
+    </div>
+  </div>
+
   <script>
     // =========================================================
-    // DONNÉES DES ENQUÊTES (Facile à dupliquer pour 2, 3 et 4)
+    // DONNÉES DES ENQUÊTES
     // =========================================================
     const cases = [
       {
         id: 1,
         victim: "Antoine Moreau",
-        intro: "Observe bien la scène du salon et les trois indices pour noter quand Antoine a été tué.",
-        sceneImage: "enquete1.jpeg",
+        intro: "Observe bien la scène du salon pour découvrir quand Antoine a été tué.",
+        sceneImage: "enquete1.png",
         clues: [
           { title: "Fenêtre", text: "Il neige dehors et les arbres sont nus." },
           { title: "Lettre ouverte", text: "Une carte de Saint-Valentin datée du lundi 14 février." },
           { title: "Objet & autopsie", text: "Une tasse de thé tiède et une montre arrêtée à 15h10." }
         ],
-        solution: {
-          season: "L'hiver",
-          dateKeywords: ["14", "février", "fevrier"],
-          timeKeywords: ["15", "après-midi", "apres-midi", "aprem"]
-        },
         suspects: [
           {
             id: "s1",
             name: "Paul",
             alibi: "« Je vais toujours au ski pendant les vacances d'hiver, en février. »",
-            image: "indice11.jpeg",
+            image: "indice11.png",
             innocent: true,
             explanation: "Son alibi coïncide avec l'hiver et le mois de février."
           },
@@ -196,7 +264,7 @@
             id: "s2",
             name: "Claire",
             alibi: "« J'étais au Brésil du 12 au 21 février. »",
-            image: "indice12.jpeg",
+            image: "indice12.png",
             innocent: true,
             explanation: "Le 14 février est bien compris entre le 12 et le 21 février."
           },
@@ -204,7 +272,7 @@
             id: "s3",
             name: "Marc",
             alibi: "« Je suis au sport tous les lundis matin, de 9h à 11h. »",
-            image: "indice13.jpeg",
+            image: "indice13.png",
             innocent: false,
             explanation: "Son alibi couvre le lundi matin, mais le meurtre a eu lieu l'après-midi à 15h10 !"
           }
@@ -213,7 +281,52 @@
     ];
 
     let currentCaseIndex = 0;
-    let userVerdicts = {}; // { s1: true/false, ... }
+    let currentMode = "easy"; // 'easy' ou 'hard'
+    let userVerdicts = {};
+
+    function setMode(mode) {
+      currentMode = mode;
+      const btnEasy = document.getElementById("btn-mode-easy");
+      const btnHard = document.getElementById("btn-mode-hard");
+      const cluesList = document.getElementById("clues-list");
+      const formEasy = document.getElementById("form-easy");
+      const formHard = document.getElementById("form-hard");
+      const helper = document.getElementById("mode-helper");
+
+      if (mode === "easy") {
+        btnEasy.className = "px-3.5 py-1.5 rounded-lg text-sm font-bold transition cursor-pointer bg-white text-stone-900 shadow-sm";
+        btnHard.className = "px-3.5 py-1.5 rounded-lg text-sm font-bold transition cursor-pointer text-stone-600 hover:text-stone-900";
+        cluesList.classList.remove("hidden");
+        formEasy.classList.remove("hidden");
+        formHard.classList.add("hidden");
+        helper.textContent = "Aide-toi des 3 indices sous l'image pour remplir ton carnet.";
+      } else {
+        btnHard.className = "px-3.5 py-1.5 rounded-lg text-sm font-bold transition cursor-pointer bg-white text-stone-900 shadow-sm";
+        btnEasy.className = "px-3.5 py-1.5 rounded-lg text-sm font-bold transition cursor-pointer text-stone-600 hover:text-stone-900";
+        cluesList.classList.add("hidden");
+        formEasy.classList.add("hidden");
+        formHard.classList.remove("hidden");
+        helper.textContent = "Observe l'image et justifie tes réponses en écrivant : « C'est ... car ... »";
+      }
+    }
+
+    function openModal(src, caption) {
+      document.getElementById("modal-img").src = src;
+      document.getElementById("modal-caption").textContent = caption;
+      const modal = document.getElementById("image-modal");
+      modal.classList.remove("hidden");
+      modal.classList.add("flex");
+    }
+
+    function closeModal() {
+      const modal = document.getElementById("image-modal");
+      modal.classList.add("hidden");
+      modal.classList.remove("flex");
+    }
+
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "Escape") closeModal();
+    });
 
     function initCase() {
       const c = cases[currentCaseIndex];
@@ -225,7 +338,7 @@
       document.getElementById("scene-intro").textContent = c.intro;
       document.getElementById("scene-image").src = c.sceneImage;
 
-      // Indices
+      // Indices (Mode Facile)
       const cluesList = document.getElementById("clues-list");
       cluesList.innerHTML = c.clues.map(clue => `
         <div class="bg-stone-50 border border-stone-200 rounded-xl p-3">
@@ -234,13 +347,19 @@
         </div>
       `).join("");
 
-      // Suspects
+      // Suspects (avec clic pour agrandir chaque preuve)
       const suspectsContainer = document.getElementById("suspects-container");
       suspectsContainer.innerHTML = c.suspects.map(s => `
         <div id="card-${s.id}" class="border-2 border-stone-200 rounded-xl p-4 bg-stone-50 transition">
           <div class="grid grid-cols-1 md:grid-cols-12 gap-4 items-center">
-            <div class="md:col-span-4 rounded-lg overflow-hidden border border-stone-200 bg-white">
-              <img src="${s.image}" alt="Preuve de ${s.name}" class="w-full h-44 object-contain p-1" />
+            <div class="md:col-span-4 relative rounded-lg overflow-hidden border border-stone-200 bg-white">
+              <img src="${s.image}" alt="Preuve de ${s.name}"
+                onclick="openModal('${s.image}', 'Preuve de ${s.name}')"
+                class="w-full h-44 object-contain p-1 zoomable" />
+              <button type="button" onclick="openModal('${s.image}', 'Preuve de ${s.name}')"
+                class="absolute bottom-2 right-2 bg-stone-900/75 hover:bg-stone-900 text-white text-[11px] font-bold px-2 py-1 rounded cursor-pointer">
+                🔍
+              </button>
             </div>
             <div class="md:col-span-8">
               <h3 class="text-lg font-bold text-stone-800 mb-1">${s.name}</h3>
@@ -260,27 +379,37 @@
           </div>
         </div>
       `).join("");
+
+      setMode(currentMode);
     }
 
     function saveAndValidateScene() {
-      const season = document.getElementById("input-season").value;
-      const date = document.getElementById("input-date").value.trim();
-      const time = document.getElementById("input-time").value.trim();
+      let season, date, time;
+      if (currentMode === "easy") {
+        season = document.getElementById("easy-season").value;
+        date = document.getElementById("easy-date").value.trim();
+        time = document.getElementById("easy-time").value.trim();
+      } else {
+        season = document.getElementById("hard-season").value.trim();
+        date = document.getElementById("hard-date").value.trim();
+        time = document.getElementById("hard-time").value.trim();
+      }
+
       const fb = document.getElementById("step1-feedback");
 
       if (!season || !date || !time) {
-        fb.textContent = "Remplis les trois champs (ou choisis « Non précisé ») avant de continuer.";
+        fb.textContent = "Remplis les trois champs avant de continuer !";
         fb.className = "text-sm font-semibold text-rose-700";
         return;
       }
 
       // Mise à jour du carnet latéral
       document.getElementById("nb-season").textContent = season;
-      document.getElementById("nb-season").className = "font-bold text-base text-stone-900";
+      document.getElementById("nb-season").className = "font-bold text-sm text-stone-900 leading-snug block";
       document.getElementById("nb-date").textContent = date;
-      document.getElementById("nb-date").className = "font-bold text-base text-stone-900";
+      document.getElementById("nb-date").className = "font-bold text-sm text-stone-900 leading-snug block";
       document.getElementById("nb-time").textContent = time;
-      document.getElementById("nb-time").className = "font-bold text-base text-stone-900";
+      document.getElementById("nb-time").className = "font-bold text-sm text-stone-900 leading-snug block";
 
       // Passage à l'étape 2
       document.getElementById("step-1").classList.add("hidden");
@@ -312,9 +441,7 @@
       let score = 0;
 
       c.suspects.forEach(s => {
-        if (userVerdicts[s.id] === undefined) {
-          answeredAll = false;
-        }
+        if (userVerdicts[s.id] === undefined) answeredAll = false;
       });
 
       if (!answeredAll) {
@@ -348,15 +475,14 @@
     }
 
     function resetGame() {
-      document.getElementById("input-season").value = "";
-      document.getElementById("input-date").value = "";
-      document.getElementById("input-time").value = "";
-      document.getElementById("nb-season").textContent = "En attente...";
-      document.getElementById("nb-season").className = "font-semibold text-base text-stone-500 italic";
-      document.getElementById("nb-date").textContent = "En attente...";
-      document.getElementById("nb-date").className = "font-semibold text-base text-stone-500 italic";
-      document.getElementById("nb-time").textContent = "En attente...";
-      document.getElementById("nb-time").className = "font-semibold text-base text-stone-500 italic";
+      ["easy-season", "easy-date", "easy-time", "hard-season", "hard-date", "hard-time"].forEach(id => {
+        document.getElementById(id).value = "";
+      });
+      ["nb-season", "nb-date", "nb-time"].forEach(id => {
+        const el = document.getElementById(id);
+        el.textContent = "En attente...";
+        el.className = "font-semibold text-base text-stone-500 italic";
+      });
       document.getElementById("step2-feedback").textContent = "";
       initCase();
       goBackToScene();
