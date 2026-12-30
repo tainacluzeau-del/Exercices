@@ -230,17 +230,26 @@
 
           <div id="suspects-container" class="space-y-5 mb-6"></div>
 
-          <!-- BLOC CONCLUSIONS (affiché en Mode Enquêteur) -->
+          <!-- BLOC CONCLUSIONS (affiché en Mode Enquêteur, à valider avant correction) -->
           <div id="conclusions-box" class="hidden bg-amber-50 border border-amber-200 rounded-xl p-5 mb-5">
             <label for="hard-conclusion" class="block text-base font-bold text-amber-950 mb-1">
               ✍️ Mes conclusions de l'enquête :
             </label>
-            <p class="text-xs text-amber-800 mb-2">
-              Écris tes conclusions après avoir interrogé les suspects (par exemple : <em>Le suspect est Fabrice car son alibi ne correspond pas à l'heure du crime.</em>).
+            <p id="conclusion-helper" class="text-xs text-amber-800 mb-2">
+              Écris tes conclusions après avoir interrogé les suspects, puis valide-les avant de vérifier les réponses (par exemple : <em>Le suspect est Fabrice car son alibi ne correspond pas à l'heure du crime.</em>).
             </p>
-            <textarea id="hard-conclusion" rows="3" oninput="syncConclusionToNotebook()"
+            <textarea id="hard-conclusion" rows="3"
               placeholder="ex : Le suspect est ..."
-              class="w-full rounded-lg border border-stone-300 bg-white px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-amber-400"></textarea>
+              class="w-full rounded-lg border border-stone-300 bg-white px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-amber-400 mb-3"></textarea>
+            <div class="flex flex-wrap items-center gap-3">
+              <button type="button" id="btn-validate-conclusion" onclick="validateConclusion()"
+                class="bg-amber-600 hover:bg-amber-500 text-white font-bold text-sm px-4 py-2 rounded-lg transition cursor-pointer">
+                🔒 Valider mes conclusions
+              </button>
+              <span id="conclusion-status" class="text-xs font-bold text-emerald-700 hidden">
+                ✅ Conclusions validées et enregistrées dans le carnet
+              </span>
+            </div>
           </div>
 
           <div class="flex flex-wrap items-center gap-3 pt-3 border-t border-stone-200">
@@ -284,13 +293,31 @@
           </div>
 
           <div class="space-y-3.5 text-sm">
-            <!-- Nom de l'enquêteur / de l'élève -->
+            <!-- Nom de l'enquêteur / de l'élève avec validation en texte pur -->
             <div class="pb-2 border-b border-amber-200">
-              <label for="nb-detective-input" class="block text-xs uppercase font-bold text-amber-800 tracking-wider mb-1">
+              <span class="block text-xs uppercase font-bold text-amber-800 tracking-wider mb-1">
                 Nom de l'enquêteur
-              </label>
-              <input id="nb-detective-input" type="text" placeholder="Écris ton prénom..."
-                class="w-full rounded-lg border border-amber-300 bg-white/80 px-2.5 py-1.5 text-sm font-bold text-stone-900 focus:outline-none focus:ring-2 focus:ring-amber-400" />
+              </span>
+
+              <!-- Mode saisie (masqué dans l'image PNG) -->
+              <div id="nb-detective-edit-row" class="flex gap-2" data-html2canvas-ignore="true">
+                <input id="nb-detective-input" type="text" placeholder="Écris ton prénom..."
+                  onkeydown="if (event.key === 'Enter') saveDetectiveName()"
+                  class="flex-1 min-w-0 rounded-lg border border-amber-300 bg-white/90 px-2.5 py-1.5 text-sm font-bold text-stone-900 focus:outline-none focus:ring-2 focus:ring-amber-400" />
+                <button type="button" onclick="saveDetectiveName()"
+                  class="bg-amber-600 hover:bg-amber-500 text-white font-bold text-xs px-3 py-1.5 rounded-lg transition cursor-pointer">
+                  OK
+                </button>
+              </div>
+
+              <!-- Mode validé (texte pur, alignement parfait dans l'image PNG) -->
+              <div id="nb-detective-display-row" class="hidden flex items-center justify-between gap-2">
+                <span id="nb-detective-display" class="font-bold text-base text-stone-900"></span>
+                <button type="button" onclick="editDetectiveName()" data-html2canvas-ignore="true"
+                  class="text-xs font-semibold text-amber-800 hover:text-amber-950 underline cursor-pointer">
+                  Modifier
+                </button>
+              </div>
             </div>
 
             <div>
@@ -382,6 +409,8 @@
         verdictInnocent: "✅ Innocenté(e)",
         verdictSuspect: "🚨 Suspect(e)",
         step2Missing: "Choisis un verdict pour chacun des 3 suspects !",
+        step2MissingConclusion: "Écris tes conclusions avant de les valider !",
+        step2NeedLockConclusion: "Valide d'abord tes conclusions avant de vérifier les réponses !",
         exact: "Exact !",
         notQuite: "Pas tout à fait :",
         score: (s, total) => `Score : ${s} / ${total}`,
@@ -411,6 +440,8 @@
         verdictInnocent: "✅ Cleared",
         verdictSuspect: "🚨 Suspect",
         step2Missing: "Choose a verdict for each of the 3 suspects!",
+        step2MissingConclusion: "Write your conclusions before validating them!",
+        step2NeedLockConclusion: "Validate your conclusions first before checking the answers!",
         exact: "Correct!",
         notQuite: "Not quite:",
         score: (s, total) => `Score: ${s} / ${total}`,
@@ -564,7 +595,7 @@
           label: "Zoom invitation",
           comment: "Mmh, quelqu'un était invité à venir manger...",
           x: 60,
-          y: 62,
+          y: 60,
           scale: 2.6
         },
         clues: [
@@ -605,6 +636,55 @@
     let currentMode = "easy";
     let currentLang = "fr";
     let userVerdicts = {};
+    let detectiveName = "";
+    let conclusionLocked = false;
+
+    function saveDetectiveName() {
+      const input = document.getElementById("nb-detective-input");
+      const val = input.value.trim();
+      if (!val) {
+        input.focus();
+        return;
+      }
+      detectiveName = val;
+      document.getElementById("nb-detective-display").textContent = val;
+      document.getElementById("nb-detective-edit-row").classList.add("hidden");
+      document.getElementById("nb-detective-display-row").classList.remove("hidden");
+    }
+
+    function editDetectiveName() {
+      document.getElementById("nb-detective-display-row").classList.add("hidden");
+      document.getElementById("nb-detective-edit-row").classList.remove("hidden");
+      const input = document.getElementById("nb-detective-input");
+      input.value = detectiveName;
+      input.focus();
+    }
+
+    function validateConclusion() {
+      const textarea = document.getElementById("hard-conclusion");
+      const val = textarea.value.trim();
+      const fb = document.getElementById("step2-feedback");
+
+      if (!val) {
+        fb.textContent = translations[currentLang].step2MissingConclusion;
+        fb.className = "text-sm font-bold text-rose-700";
+        textarea.focus();
+        return;
+      }
+
+      conclusionLocked = true;
+      textarea.disabled = true;
+      textarea.className = "w-full rounded-lg border border-emerald-300 bg-stone-100 text-stone-600 px-3 py-2 text-sm cursor-not-allowed mb-3";
+
+      document.getElementById("btn-validate-conclusion").classList.add("hidden");
+      document.getElementById("conclusion-status").classList.remove("hidden");
+
+      const nbConc = document.getElementById("nb-conclusion");
+      nbConc.textContent = val;
+      nbConc.className = "font-semibold text-sm text-stone-900 leading-snug block mt-0.5 whitespace-pre-line";
+
+      fb.textContent = "";
+    }
 
     function setLanguage(lang) {
       currentLang = lang;
@@ -683,19 +763,12 @@
       }
     }
 
-    function syncConclusionToNotebook() {
-      const val = document.getElementById("hard-conclusion").value.trim();
-      const nbConc = document.getElementById("nb-conclusion");
-      if (val) {
-        nbConc.textContent = val;
-        nbConc.className = "font-semibold text-sm text-stone-900 leading-snug block mt-0.5 whitespace-pre-line";
-      } else {
-        nbConc.textContent = "En attente...";
-        nbConc.className = "font-semibold text-sm text-stone-500 italic leading-snug block mt-0.5";
-      }
-    }
-
     function downloadNotebookImage() {
+      const pendingName = document.getElementById("nb-detective-input").value.trim();
+      if (pendingName && !detectiveName) {
+        saveDetectiveName();
+      }
+
       const captureEl = document.getElementById("notebook-capture");
       const btnSidebar = document.getElementById("btn-download-sidebar");
       const originalText = document.getElementById("ui-download-label").textContent;
@@ -708,7 +781,6 @@
         useCORS: true
       }).then(canvas => {
         const link = document.createElement("a");
-        const detectiveName = document.getElementById("nb-detective-input").value.trim();
         const safeName = detectiveName ? `-${detectiveName.toLowerCase().replace(/[^a-z0-9]/g, "-")}` : "";
         link.download = `carnet-enquete-${currentCaseIndex + 1}${safeName}.png`;
         link.href = canvas.toDataURL("image/png");
@@ -806,6 +878,13 @@
       document.getElementById("nb-summary").textContent = "—";
       document.getElementById("nb-conclusion").textContent = "En attente...";
       document.getElementById("nb-conclusion").className = "font-semibold text-sm text-stone-500 italic leading-snug block mt-0.5";
+
+      conclusionLocked = false;
+      const concTextarea = document.getElementById("hard-conclusion");
+      concTextarea.disabled = false;
+      concTextarea.className = "w-full rounded-lg border border-stone-300 bg-white px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-amber-400 mb-3";
+      document.getElementById("btn-validate-conclusion").classList.remove("hidden");
+      document.getElementById("conclusion-status").classList.add("hidden");
 
       document.getElementById("step1-feedback").textContent = "";
       document.getElementById("step2-feedback").textContent = "";
@@ -973,6 +1052,13 @@
       if (!answeredAll) {
         fb.textContent = t.step2Missing;
         fb.className = "text-sm font-bold text-rose-700";
+        return;
+      }
+
+      if (currentMode === "hard" && !conclusionLocked) {
+        fb.textContent = t.step2NeedLockConclusion;
+        fb.className = "text-sm font-bold text-rose-700";
+        document.getElementById("btn-validate-conclusion").focus();
         return;
       }
 
