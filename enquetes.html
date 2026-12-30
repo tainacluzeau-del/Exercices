@@ -230,7 +230,7 @@
 
           <div id="suspects-container" class="space-y-5 mb-6"></div>
 
-          <!-- BLOC CONCLUSIONS (affiché en Mode Enquêteur, à valider avant correction) -->
+          <!-- BLOC CONCLUSIONS (affiché en Mode Enquêteur, modifiable tant que les réponses ne sont pas vérifiées) -->
           <div id="conclusions-box" class="hidden bg-amber-50 border border-amber-200 rounded-xl p-5 mb-5">
             <label for="hard-conclusion" class="block text-base font-bold text-amber-950 mb-1">
               ✍️ Mes conclusions de l'enquête :
@@ -246,8 +246,12 @@
                 class="bg-amber-600 hover:bg-amber-500 text-white font-bold text-sm px-4 py-2 rounded-lg transition cursor-pointer">
                 🔒 Valider mes conclusions
               </button>
+              <button type="button" id="btn-edit-conclusion" onclick="editConclusion()"
+                class="hidden bg-stone-200 hover:bg-stone-300 text-stone-800 font-bold text-sm px-3.5 py-2 rounded-lg transition cursor-pointer">
+                ✏️ Modifier
+              </button>
               <span id="conclusion-status" class="text-xs font-bold text-emerald-700 hidden">
-                ✅ Conclusions validées et enregistrées dans le carnet
+                ✅ Conclusions enregistrées dans le carnet
               </span>
             </div>
           </div>
@@ -455,7 +459,7 @@
         victim: "Antoine Moreau",
         intro: "Observe bien la scène du salon pour découvrir quand Antoine a été tué.",
         introEn: "Look closely at the living room scene to discover when Antoine was killed.",
-        sceneImage: "enquete1.jpeg",
+        sceneImage: "images/enquete1.jpeg",
         zoomTarget: {
           label: "Zoom montre",
           comment: "La montre est cassée...",
@@ -473,7 +477,7 @@
             id: "s1",
             name: "Paul",
             alibi: "« Je vais toujours au ski pendant les vacances d'hiver, en février. »",
-            image: "indice11.jpeg",
+            image: "images/indice11.jpeg",
             innocent: true,
             explanation: "Son alibi coïncide avec l'hiver et le mois de février."
           },
@@ -481,7 +485,7 @@
             id: "s2",
             name: "Claire",
             alibi: "« J'étais au Brésil du 12 au 21 février. »",
-            image: "indice12.jpeg",
+            image: "images/indice12.jpeg",
             innocent: true,
             explanation: "Le 14 février est bien compris entre le 12 et le 21 février."
           },
@@ -489,7 +493,7 @@
             id: "s3",
             name: "Marc",
             alibi: "« Je suis au sport tous les lundis matin, de 9h à 11h. »",
-            image: "indice13.jpeg",
+            image: "images/indice13.jpeg",
             innocent: false,
             explanation: "Son alibi couvre le lundi matin, mais le meurtre a eu lieu l'après-midi à 15h10 !"
           }
@@ -500,7 +504,7 @@
         victim: "Camille Laurent",
         intro: "Observe l'entrée de l'appartement pour déterminer le moment du drame.",
         introEn: "Observe the apartment entrance to determine the time of the crime.",
-        sceneImage: "enquete2.jpeg",
+        sceneImage: "images/enquete2.jpeg",
         zoomTarget: {
           label: "Zoom téléphone",
           comment: "Il y a un message non lu...",
@@ -518,7 +522,7 @@
             id: "s1",
             name: "Sophie",
             alibi: "« J'étais au cinéma avec un ami le samedi 31 octobre à 19h45. »",
-            image: "indice21.jpeg",
+            image: "images/indice21.jpeg",
             innocent: false,
             explanation: "Le film commençait à 19h45, après l'heure du crime (19h30) !"
           },
@@ -526,7 +530,7 @@
             id: "s2",
             name: "Karim",
             alibi: "« J'étais au Canada du 1er octobre au 15 novembre. »",
-            image: "indice22.jpeg",
+            image: "images/indice22.jpeg",
             innocent: true,
             explanation: "Le 31 octobre est bien compris entre le 1er octobre et le 15 novembre."
           },
@@ -534,7 +538,7 @@
             id: "s3",
             name: "Léa",
             alibi: "« J'avais rendez-vous chez le dentiste le samedi 31 octobre de 9h à 11h. »",
-            image: "indice23.jpeg",
+            image: "images/indice23.jpeg",
             innocent: false,
             explanation: "Son rendez-vous était le matin (9h-11h), pas à 19h30."
           }
@@ -545,7 +549,7 @@
         victim: "Olivier Bernard",
         intro: "Examine la salle à manger pour retrouver la saison, la date et l'heure.",
         introEn: "Examine the dining room to find the season, date, and time.",
-        sceneImage: "enquete3.jpeg",
+        sceneImage: "images/enquete3.jpeg",
         zoomTarget: {
           label: "Zoom assiette",
           comment: "Oh, des miettes de croissant !",
@@ -563,7 +567,7 @@
             id: "s1",
             name: "Lucas",
             alibi: "« J'étais à l'hôtel à Barcelone du 1er au 31 juillet. »",
-            image: "indice31.jpeg",
+            image: "images/indice31.jpeg",
             innocent: true,
             explanation: "Le 14 juillet est bien inclus dans son séjour à Barcelone."
           },
@@ -571,7 +575,7 @@
             id: "s2",
             name: "Amira",
             alibi: "« J'ai dîné au restaurant le lundi 13 juillet jusqu'à 23h50. »",
-            image: "indice32.jpeg",
+            image: "images/indice32.jpeg",
             innocent: false,
             explanation: "Son dîner s'est terminé la veille au soir, pas le mardi matin."
           },
@@ -579,7 +583,7 @@
             id: "s3",
             name: "Thomas",
             alibi: "« J'ai couru 5,2 km le mardi 14 juillet à 8h20. »",
-            image: "indice33.jpeg",
+            image: "images/indice33.jpeg",
             innocent: true,
             explanation: "La montre connectée confirme sa présence à l'entraînement le mardi matin."
           }
@@ -590,7 +594,7 @@
         victim: "Hélène Girard",
         intro: "Observe la véranda pour reconstituer le contexte temporel de l'enquête.",
         introEn: "Observe the veranda to piece together the timeline of the case.",
-        sceneImage: "enquete4.jpeg",
+        sceneImage: "images/enquete4.jpeg",
         zoomTarget: {
           label: "Zoom invitation",
           comment: "Mmh, quelqu'un était invité à venir manger...",
@@ -608,7 +612,7 @@
             id: "s1",
             name: "Nadia",
             alibi: "« J'étais au repas de famille le dimanche 21 avril à 12h45. »",
-            image: "indice41.jpeg",
+            image: "images/indice41.jpeg",
             innocent: true,
             explanation: "La photo confirme sa présence au déjeuner dominical."
           },
@@ -616,7 +620,7 @@
             id: "s2",
             name: "Hugo",
             alibi: "« J'étais en randonnée dans la neige en plein hiver. »",
-            image: "indice42.jpeg",
+            image: "images/indice42.jpeg",
             innocent: false,
             explanation: "L'hiver ne correspond pas à la saison de printemps de la scène."
           },
@@ -624,7 +628,7 @@
             id: "s3",
             name: "Emma",
             alibi: "« J'étais à Londres du vendredi 19 au lundi 22 avril. »",
-            image: "indice43.jpeg",
+            image: "images/indice43.jpeg",
             innocent: true,
             explanation: "Le dimanche 21 avril est bien compris entre le 19 et le 22 avril."
           }
@@ -637,7 +641,8 @@
     let currentLang = "fr";
     let userVerdicts = {};
     let detectiveName = "";
-    let conclusionLocked = false;
+    let conclusionValidated = false;
+    let answersChecked = false;
 
     function saveDetectiveName() {
       const input = document.getElementById("nb-detective-input");
@@ -672,11 +677,14 @@
         return;
       }
 
-      conclusionLocked = true;
+      conclusionValidated = true;
       textarea.disabled = true;
       textarea.className = "w-full rounded-lg border border-emerald-300 bg-stone-100 text-stone-600 px-3 py-2 text-sm cursor-not-allowed mb-3";
 
       document.getElementById("btn-validate-conclusion").classList.add("hidden");
+      if (!answersChecked) {
+        document.getElementById("btn-edit-conclusion").classList.remove("hidden");
+      }
       document.getElementById("conclusion-status").classList.remove("hidden");
 
       const nbConc = document.getElementById("nb-conclusion");
@@ -684,6 +692,20 @@
       nbConc.className = "font-semibold text-sm text-stone-900 leading-snug block mt-0.5 whitespace-pre-line";
 
       fb.textContent = "";
+    }
+
+    function editConclusion() {
+      if (answersChecked) return; // Verrouillé définitivement après vérification des réponses
+
+      conclusionValidated = false;
+      const textarea = document.getElementById("hard-conclusion");
+      textarea.disabled = false;
+      textarea.className = "w-full rounded-lg border border-stone-300 bg-white px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-amber-400 mb-3";
+      textarea.focus();
+
+      document.getElementById("btn-validate-conclusion").classList.remove("hidden");
+      document.getElementById("btn-edit-conclusion").classList.add("hidden");
+      document.getElementById("conclusion-status").classList.add("hidden");
     }
 
     function setLanguage(lang) {
@@ -879,11 +901,13 @@
       document.getElementById("nb-conclusion").textContent = "En attente...";
       document.getElementById("nb-conclusion").className = "font-semibold text-sm text-stone-500 italic leading-snug block mt-0.5";
 
-      conclusionLocked = false;
+      conclusionValidated = false;
+      answersChecked = false;
       const concTextarea = document.getElementById("hard-conclusion");
       concTextarea.disabled = false;
       concTextarea.className = "w-full rounded-lg border border-stone-300 bg-white px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-amber-400 mb-3";
       document.getElementById("btn-validate-conclusion").classList.remove("hidden");
+      document.getElementById("btn-edit-conclusion").classList.add("hidden");
       document.getElementById("conclusion-status").classList.add("hidden");
 
       document.getElementById("step1-feedback").textContent = "";
@@ -1055,12 +1079,16 @@
         return;
       }
 
-      if (currentMode === "hard" && !conclusionLocked) {
+      if (currentMode === "hard" && !conclusionValidated) {
         fb.textContent = t.step2NeedLockConclusion;
         fb.className = "text-sm font-bold text-rose-700";
         document.getElementById("btn-validate-conclusion").focus();
         return;
       }
+
+      // Verrouillage définitif des conclusions une fois les réponses vérifiées
+      answersChecked = true;
+      document.getElementById("btn-edit-conclusion").classList.add("hidden");
 
       c.suspects.forEach(s => {
         const card = document.getElementById(`card-${s.id}`);
