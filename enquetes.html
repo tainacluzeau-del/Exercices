@@ -28,21 +28,42 @@
     .zoomable:hover {
       transform: scale(1.015);
     }
+    /* Animation subtile pour le bouton de zoom sur la scène */
+    @keyframes pulse-ring {
+      0% { box-shadow: 0 0 0 0 rgba(217, 119, 6, 0.65); }
+      70% { box-shadow: 0 0 0 10px rgba(217, 119, 6, 0); }
+      100% { box-shadow: 0 0 0 0 rgba(217, 119, 6, 0); }
+    }
+    .hotspot-btn {
+      animation: pulse-ring 2s infinite;
+    }
   </style>
 </head>
 <body class="min-h-screen p-4 md:p-8">
 
   <div class="max-w-6xl mx-auto">
-    <!-- En-tête + Sélecteur de mode + Navigation d'enquêtes -->
+    <!-- En-tête + Sélecteur de mode + Navigation d'enquêtes + Langue -->
     <header class="mb-6 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
       <div>
-        <span class="inline-block bg-amber-200 text-amber-900 text-xs font-bold px-3 py-1 rounded-full uppercase tracking-wide mb-1">
+        <span id="ui-badge" class="inline-block bg-amber-200 text-amber-900 text-xs font-bold px-3 py-1 rounded-full uppercase tracking-wide mb-1">
           Jeu d'enquête FLE
         </span>
-        <h1 class="text-3xl font-bold text-stone-800">Quand a eu lieu le meurtre ?</h1>
+        <h1 id="ui-title" class="text-3xl font-bold text-stone-800">Quand a eu lieu le meurtre ?</h1>
       </div>
 
       <div class="flex flex-wrap items-center gap-3">
+        <!-- Sélecteur de langue FR / EN -->
+        <div class="bg-stone-200 p-1 rounded-xl inline-flex">
+          <button id="btn-lang-fr" onclick="setLanguage('fr')"
+            class="px-2.5 py-1.5 rounded-lg text-xs font-bold transition cursor-pointer bg-white text-stone-900 shadow-sm">
+            FR
+          </button>
+          <button id="btn-lang-en" onclick="setLanguage('en')"
+            class="px-2.5 py-1.5 rounded-lg text-xs font-bold transition cursor-pointer text-stone-600 hover:text-stone-900">
+            EN
+          </button>
+        </div>
+
         <!-- Sélecteur d'enquête -->
         <div class="bg-stone-200 p-1 rounded-xl inline-flex gap-1" id="case-tabs">
           <button onclick="switchCase(0)" id="tab-0" class="px-3 py-1.5 rounded-lg text-sm font-bold transition cursor-pointer bg-stone-800 text-amber-50">1</button>
@@ -78,24 +99,31 @@
         <!-- ÉTAPE 1 : Scène de crime -->
         <section id="step-1">
           <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
-            <h2 class="text-2xl font-bold text-stone-800">Étape 1 : La scène de crime</h2>
+            <h2 id="ui-step1-title" class="text-2xl font-bold text-stone-800">Étape 1 : La scène de crime</h2>
             <span class="text-xs font-semibold bg-rose-100 text-rose-800 px-3 py-1 rounded-full">
-              Victime : <span id="victim-name"></span>
+              <span id="ui-victim-label">Victime</span> : <span id="victim-name"></span>
             </span>
           </div>
 
           <p id="scene-intro" class="text-stone-600 mb-4"></p>
 
-          <!-- Illustration principale (non agrandissable) -->
-          <div class="rounded-xl overflow-hidden border-2 border-stone-200 bg-stone-100 mb-5">
+          <!-- Illustration principale avec point de zoom en Mode Enquêteur -->
+          <div class="relative rounded-xl overflow-hidden border-2 border-stone-200 bg-stone-100 mb-5">
             <img id="scene-image" src="" alt="Scène de crime"
               class="w-full h-auto object-cover max-h-[420px]" />
+
+            <!-- Bouton de zoom (affiché uniquement en Mode Enquêteur) -->
+            <button id="scene-zoom-btn" type="button" onclick="openSceneZoom()"
+              class="hidden hotspot-btn absolute bottom-3 right-3 bg-amber-600 hover:bg-amber-500 text-white text-xs font-bold px-3.5 py-2 rounded-xl shadow-lg flex items-center gap-1.5 cursor-pointer transition">
+              <span>🔍</span>
+              <span id="scene-zoom-label">Zoomer sur l'indice</span>
+            </button>
           </div>
 
-          <!-- Indices textuels (affichés uniquement en Mode Facile) -->
+          <!-- Indices textuels (affichés uniquement en Mode Facile - RESTENT EN FRANÇAIS) -->
           <div id="clues-list" class="grid grid-cols-1 sm:grid-cols-3 gap-3 mb-6"></div>
 
-          <!-- Formulaire pour noter dans le carnet -->
+          <!-- Formulaire pour noter dans le carnet (RESTE EN FRANÇAIS) -->
           <div class="bg-amber-50 border border-amber-200 rounded-xl p-5">
             <h3 class="text-lg font-bold text-amber-950 mb-1">Note tes découvertes dans ton carnet :</h3>
             <p id="mode-helper" class="text-xs text-amber-800 mb-4"></p>
@@ -148,7 +176,7 @@
             </div>
 
             <div class="flex flex-wrap items-center gap-3">
-              <button onclick="saveAndValidateScene()" class="bg-stone-800 hover:bg-stone-700 text-white font-bold px-5 py-2.5 rounded-xl transition cursor-pointer">
+              <button id="btn-save-scene" onclick="saveAndValidateScene()" class="bg-stone-800 hover:bg-stone-700 text-white font-bold px-5 py-2.5 rounded-xl transition cursor-pointer">
                 Sauvegarder et passer aux suspects →
               </button>
               <span id="step1-feedback" class="text-sm font-semibold"></span>
@@ -159,26 +187,26 @@
         <!-- ÉTAPE 2 : Interrogatoire des 3 suspects -->
         <section id="step-2" class="hidden">
           <div class="flex items-center justify-between mb-4">
-            <h2 class="text-2xl font-bold text-stone-800">Étape 2 : Les alibis des suspects</h2>
-            <button onclick="goBackToScene()" class="text-sm font-semibold text-stone-600 hover:text-stone-900 underline cursor-pointer">
+            <h2 id="ui-step2-title" class="text-2xl font-bold text-stone-800">Étape 2 : Les alibis des suspects</h2>
+            <button id="btn-back-scene" onclick="goBackToScene()" class="text-sm font-semibold text-stone-600 hover:text-stone-900 underline cursor-pointer">
               ← Revoir la scène
             </button>
           </div>
 
-          <p class="text-stone-600 mb-5">
+          <p id="ui-step2-desc" class="text-stone-600 mb-5">
             Compare l'alibi et la preuve de chaque personnage avec les notes de ton carnet. Clique sur une preuve pour l'agrandir. Cet alibi <strong>innocente-t-il</strong> la personne ?
           </p>
 
           <div id="suspects-container" class="space-y-5 mb-6"></div>
 
           <div class="flex flex-wrap items-center gap-3 pt-3 border-t border-stone-200">
-            <button onclick="checkVerdicts()" class="bg-emerald-700 hover:bg-emerald-600 text-white font-bold px-5 py-2.5 rounded-xl transition cursor-pointer">
+            <button id="btn-check-verdicts" onclick="checkVerdicts()" class="bg-emerald-700 hover:bg-emerald-600 text-white font-bold px-5 py-2.5 rounded-xl transition cursor-pointer">
               Vérifier mes réponses
             </button>
             <button id="btn-next-case" onclick="nextCase()" class="hidden bg-amber-600 hover:bg-amber-500 text-white font-bold px-5 py-2.5 rounded-xl transition cursor-pointer">
               Enquête suivante →
             </button>
-            <button onclick="resetGame()" class="bg-stone-200 hover:bg-stone-300 text-stone-800 font-bold px-4 py-2.5 rounded-xl transition cursor-pointer">
+            <button id="btn-reset" onclick="resetGame()" class="bg-stone-200 hover:bg-stone-300 text-stone-800 font-bold px-4 py-2.5 rounded-xl transition cursor-pointer">
               Recommencer
             </button>
             <span id="step2-feedback" class="text-sm font-bold"></span>
@@ -187,7 +215,7 @@
 
       </main>
 
-      <!-- COLONNE DROITE : Carnet de l'enquêteur (fixe) -->
+      <!-- COLONNE DROITE : Carnet de l'enquêteur (fixe - RESTE EN FRANÇAIS) -->
       <aside class="lg:col-span-4 lg:sticky lg:top-8">
         <div class="notebook rounded-2xl border-2 border-amber-300 p-6 relative">
           <!-- Reliure décorative -->
@@ -226,29 +254,93 @@
     </div>
   </div>
 
-  <!-- MODALE D'AGRANDISSEMENT DES PREUVES (LIGHTBOX) -->
+  <!-- MODALE D'AGRANDISSEMENT DES PREUVES / ZOOM SCÈNE (LIGHTBOX) -->
   <div id="image-modal" onclick="closeModal()"
     class="fixed inset-0 bg-stone-950/85 z-50 hidden items-center justify-center p-4 backdrop-blur-sm">
     <div onclick="event.stopPropagation()" class="relative max-w-4xl w-full bg-white rounded-2xl p-3 shadow-2xl">
       <div class="flex items-center justify-between px-2 pb-2">
         <span id="modal-caption" class="font-display font-bold text-stone-800 text-lg"></span>
-        <button onclick="closeModal()" class="bg-stone-200 hover:bg-stone-300 text-stone-800 font-bold px-3 py-1 rounded-lg text-sm cursor-pointer">
+        <button id="btn-close-modal" onclick="closeModal()" class="bg-stone-200 hover:bg-stone-300 text-stone-800 font-bold px-3 py-1 rounded-lg text-sm cursor-pointer">
           ✕ Fermer
         </button>
       </div>
       <div class="flex justify-center bg-stone-50 rounded-xl overflow-hidden max-h-[80vh]">
-        <img id="modal-img" src="" alt="Preuve agrandie" class="max-h-[80vh] w-auto object-contain" />
+        <img id="modal-img" src="" alt="Preuve agrandie"
+          class="max-h-[80vh] w-auto object-contain transition-transform duration-300" />
       </div>
     </div>
   </div>
 
   <script>
+    const translations = {
+      fr: {
+        badge: "Jeu d'enquête FLE",
+        title: "Quand a eu lieu le meurtre ?",
+        modeEasy: "Mode Facile",
+        modeHard: "Mode Enquêteur (notes)",
+        caseBadge: (i, total) => `Enquête ${i} / ${total}`,
+        step1Title: "Étape 1 : La scène de crime",
+        victimLabel: "Victime",
+        saveSceneBtn: "Sauvegarder et passer aux suspects →",
+        step1Error: "Remplis les trois champs avant de continuer !",
+        step2Title: "Étape 2 : Les alibis des suspects",
+        backBtn: "← Revoir la scène",
+        step2Desc: "Compare l'alibi et la preuve de chaque personnage avec les notes de ton carnet. Clique sur une preuve pour l'agrandir. Cet alibi <strong>innocente-t-il</strong> la personne ?",
+        checkBtn: "Vérifier mes réponses",
+        nextCaseBtn: "Enquête suivante →",
+        resetBtn: "Recommencer",
+        closeModal: "✕ Fermer",
+        evidenceCaption: (name) => `Preuve de ${name}`,
+        verdictInnocent: "✅ Innocenté(e)",
+        verdictSuspect: "🚨 Suspect(e)",
+        step2Missing: "Choisis un verdict pour chacun des 3 suspects !",
+        exact: "Exact !",
+        notQuite: "Pas tout à fait :",
+        score: (s, total) => `Score : ${s} / ${total}`,
+        allDone: " — Toutes les enquêtes sont terminées !"
+      },
+      en: {
+        badge: "French Detective Game",
+        title: "When did the murder take place?",
+        modeEasy: "Easy Mode",
+        modeHard: "Detective Mode (notes)",
+        caseBadge: (i, total) => `Case ${i} / ${total}`,
+        step1Title: "Step 1: The crime scene",
+        victimLabel: "Victim",
+        saveSceneBtn: "Save and move to suspects →",
+        step1Error: "Fill in all three fields before continuing!",
+        step2Title: "Step 2: Suspects' alibis",
+        backBtn: "← Review the scene",
+        step2Desc: "Compare each character's alibi and evidence with the notes in your notebook. Click on a piece of evidence to zoom in. Does this alibi <strong>clear</strong> the person?",
+        checkBtn: "Check my answers",
+        nextCaseBtn: "Next case →",
+        resetBtn: "Restart",
+        closeModal: "✕ Close",
+        evidenceCaption: (name) => `Evidence for ${name}`,
+        verdictInnocent: "✅ Cleared",
+        verdictSuspect: "🚨 Suspect",
+        step2Missing: "Choose a verdict for each of the 3 suspects!",
+        exact: "Correct!",
+        notQuite: "Not quite:",
+        score: (s, total) => `Score: ${s} / ${total}`,
+        allDone: " — All cases are completed!"
+      }
+    };
+
     const cases = [
       {
         id: 1,
         victim: "Antoine Moreau",
         intro: "Observe bien la scène du salon pour découvrir quand Antoine a été tué.",
+        introEn: "Look closely at the living room scene to discover when Antoine was killed.",
         sceneImage: "enquete1.jpeg",
+        // Réglage du zoom en Mode Enquêteur (x = % gauche, y = % haut, scale = niveau de zoom)
+        zoomTarget: {
+          label: "Zoom : la montre cassée",
+          x: 50,
+          y: 65,
+          scale: 2.6
+        },
         clues: [
           { title: "Fenêtre", text: "Il neige dehors et les arbres sont nus." },
           { title: "Lettre ouverte", text: "Une carte de Saint-Valentin datée du lundi 14 février." },
@@ -285,357 +377,16 @@
         id: 2,
         victim: "Camille Laurent",
         intro: "Observe l'entrée de l'appartement pour déterminer le moment du drame.",
+        introEn: "Observe the apartment entrance to determine the time of the crime.",
         sceneImage: "enquete2.jpeg",
+        // Réglage du zoom en Mode Enquêteur
+        zoomTarget: {
+          label: "Zoom : le téléphone",
+          x: 55,
+          y: 70,
+          scale: 2.6
+        },
         clues: [
           { title: "Fenêtre", text: "Des feuilles d'automne volent dans le vent." },
           { title: "Décoration", text: "Des citrouilles sculptées et un bol de bonbons d'Halloween." },
           { title: "Téléphone", text: "L'écran affiche SAM. 31 OCT. et 19:30." }
-        ],
-        suspects: [
-          {
-            id: "s1",
-            name: "Sophie",
-            alibi: "« J'étais au cinéma avec un ami le samedi 31 octobre à 19h45. »",
-            image: "indice21.jpeg",
-            innocent: false,
-            explanation: "Le film commençait à 19h45, après l'heure du crime (19h30) !"
-          },
-          {
-            id: "s2",
-            name: "Karim",
-            alibi: "« J'étais au Canada du 1er octobre au 15 novembre. »",
-            image: "indice22.jpeg",
-            innocent: true,
-            explanation: "Le 31 octobre est bien compris entre le 1er octobre et le 15 novembre."
-          },
-          {
-            id: "s3",
-            name: "Léa",
-            alibi: "« J'avais rendez-vous chez le dentiste le samedi 31 octobre de 9h à 11h. »",
-            image: "indice23.jpeg",
-            innocent: false,
-            explanation: "Son rendez-vous était le matin (9h-11h), pas à 19h30."
-          }
-        ]
-      },
-      {
-        id: 3,
-        victim: "Olivier Bernard",
-        intro: "Examine la salle à manger pour retrouver la saison, la date et l'heure.",
-        sceneImage: "enquete3.jpeg",
-        clues: [
-          { title: "Fenêtre & ventilateur", text: "Un grand soleil d'été, un balcon fleuri et un ventilateur allumé." },
-          { title: "Journal", text: "Le journal sur la table porte la date du mardi 14 juillet." },
-          { title: "Table", text: "Un petit-déjeuner (café, croissant) : c'est le matin." }
-        ],
-        suspects: [
-          {
-            id: "s1",
-            name: "Lucas",
-            alibi: "« J'étais à l'hôtel à Barcelone du 1er au 31 juillet. »",
-            image: "indice31.jpeg",
-            innocent: true,
-            explanation: "Le 14 juillet est bien inclus dans son séjour à Barcelone."
-          },
-          {
-            id: "s2",
-            name: "Amira",
-            alibi: "« J'ai dîné au restaurant le lundi 13 juillet jusqu'à 23h50. »",
-            image: "indice32.jpeg",
-            innocent: false,
-            explanation: "Son dîner s'est terminé la veille au soir, pas le mardi matin."
-          },
-          {
-            id: "s3",
-            name: "Thomas",
-            alibi: "« J'ai couru 5,2 km le mardi 14 juillet à 8h20. »",
-            image: "indice33.jpeg",
-            innocent: true,
-            explanation: "La montre connectée confirme sa présence à l'entraînement le mardi matin."
-          }
-        ]
-      },
-      {
-        id: 4,
-        victim: "Hélène Girard",
-        intro: "Observe la véranda pour reconstituer le contexte temporel de l'enquête.",
-        sceneImage: "enquete4.jpeg",
-        clues: [
-          { title: "Fenêtre", text: "Des fleurs de printemps et des tulipes dans le jardin." },
-          { title: "Table", text: "Une invitation pour un repas de famille le dimanche." },
-          { title: "Ambiance", text: "La lumière et le repas indiquent le milieu de journée." }
-        ],
-        suspects: [
-          {
-            id: "s1",
-            name: "Nadia",
-            alibi: "« J'étais au repas de famille le dimanche 21 avril à 12h45. »",
-            image: "indice41.jpeg",
-            innocent: true,
-            explanation: "La photo confirme sa présence au déjeuner dominical."
-          },
-          {
-            id: "s2",
-            name: "Hugo",
-            alibi: "« J'étais en randonnée dans la neige en plein hiver. »",
-            image: "indice42.jpeg",
-            innocent: false,
-            explanation: "L'hiver ne correspond pas à la saison de printemps de la scène."
-          },
-          {
-            id: "s3",
-            name: "Emma",
-            alibi: "« J'étais à Londres du vendredi 19 au lundi 22 avril. »",
-            image: "indice43.jpeg",
-            innocent: true,
-            explanation: "Le dimanche 21 avril est bien compris entre le 19 et le 22 avril."
-          }
-        ]
-      }
-    ];
-
-    let currentCaseIndex = 0;
-    let currentMode = "easy";
-    let userVerdicts = {};
-
-    function setMode(mode) {
-      currentMode = mode;
-      const btnEasy = document.getElementById("btn-mode-easy");
-      const btnHard = document.getElementById("btn-mode-hard");
-      const cluesList = document.getElementById("clues-list");
-      const formEasy = document.getElementById("form-easy");
-      const formHard = document.getElementById("form-hard");
-      const helper = document.getElementById("mode-helper");
-
-      if (mode === "easy") {
-        btnEasy.className = "px-3.5 py-1.5 rounded-lg text-sm font-bold transition cursor-pointer bg-white text-stone-900 shadow-sm";
-        btnHard.className = "px-3.5 py-1.5 rounded-lg text-sm font-bold transition cursor-pointer text-stone-600 hover:text-stone-900";
-        cluesList.classList.remove("hidden");
-        formEasy.classList.remove("hidden");
-        formHard.classList.add("hidden");
-        helper.textContent = "Aide-toi des 3 indices sous l'image pour remplir ton carnet.";
-      } else {
-        btnHard.className = "px-3.5 py-1.5 rounded-lg text-sm font-bold transition cursor-pointer bg-white text-stone-900 shadow-sm";
-        btnEasy.className = "px-3.5 py-1.5 rounded-lg text-sm font-bold transition cursor-pointer text-stone-600 hover:text-stone-900";
-        cluesList.classList.add("hidden");
-        formEasy.classList.add("hidden");
-        formHard.classList.remove("hidden");
-        helper.textContent = "Observe l'image et justifie tes réponses en écrivant : « C'est ... car ... »";
-      }
-    }
-
-    function openModal(src, caption) {
-      document.getElementById("modal-img").src = src;
-      document.getElementById("modal-caption").textContent = caption;
-      const modal = document.getElementById("image-modal");
-      modal.classList.remove("hidden");
-      modal.classList.add("flex");
-    }
-
-    function closeModal() {
-      const modal = document.getElementById("image-modal");
-      modal.classList.add("hidden");
-      modal.classList.remove("flex");
-    }
-
-    document.addEventListener("keydown", (e) => {
-      if (e.key === "Escape") closeModal();
-    });
-
-    function updateTabs() {
-      cases.forEach((_, idx) => {
-        const tab = document.getElementById(`tab-${idx}`);
-        tab.className = idx === currentCaseIndex
-          ? "px-3 py-1.5 rounded-lg text-sm font-bold transition cursor-pointer bg-stone-800 text-amber-50"
-          : "px-3 py-1.5 rounded-lg text-sm font-bold transition cursor-pointer text-stone-700 hover:bg-stone-300";
-      });
-    }
-
-    function clearNotebookAndInputs() {
-      ["easy-season", "easy-date", "easy-time", "hard-season", "hard-date", "hard-time"].forEach(id => {
-        const el = document.getElementById(id);
-        if (el) el.value = "";
-      });
-      ["nb-season", "nb-date", "nb-time"].forEach(id => {
-        const el = document.getElementById(id);
-        el.textContent = "En attente...";
-        el.className = "font-semibold text-base text-stone-500 italic";
-      });
-      document.getElementById("step1-feedback").textContent = "";
-      document.getElementById("step2-feedback").textContent = "";
-      document.getElementById("btn-next-case").classList.add("hidden");
-    }
-
-    function initCase() {
-      const c = cases[currentCaseIndex];
-      userVerdicts = {};
-      updateTabs();
-
-      document.getElementById("case-badge").textContent = `Enquête ${currentCaseIndex + 1} / ${cases.length}`;
-      document.getElementById("victim-name").textContent = c.victim;
-      document.getElementById("nb-victim").textContent = c.victim;
-      document.getElementById("scene-intro").textContent = c.intro;
-      document.getElementById("scene-image").src = c.sceneImage;
-
-      const cluesList = document.getElementById("clues-list");
-      cluesList.innerHTML = c.clues.map(clue => `
-        <div class="bg-stone-50 border border-stone-200 rounded-xl p-3">
-          <h4 class="text-xs font-bold uppercase text-amber-700 mb-1">${clue.title}</h4>
-          <p class="text-sm text-stone-700">${clue.text}</p>
-        </div>
-      `).join("");
-
-      const suspectsContainer = document.getElementById("suspects-container");
-      suspectsContainer.innerHTML = c.suspects.map(s => `
-        <div id="card-${s.id}" class="border-2 border-stone-200 rounded-xl p-4 bg-stone-50 transition">
-          <div class="grid grid-cols-1 md:grid-cols-12 gap-4 items-center">
-            <div class="md:col-span-4 relative rounded-lg overflow-hidden border border-stone-200 bg-white">
-              <img src="${s.image}" alt="Preuve de ${s.name}"
-                onclick="openModal('${s.image}', 'Preuve de ${s.name}')"
-                class="w-full h-44 object-contain p-1 zoomable" />
-              <button type="button" onclick="openModal('${s.image}', 'Preuve de ${s.name}')"
-                class="absolute bottom-2 right-2 bg-stone-900/75 hover:bg-stone-900 text-white text-[11px] font-bold px-2 py-1 rounded cursor-pointer">
-                🔍
-              </button>
-            </div>
-            <div class="md:col-span-8">
-              <h3 class="text-lg font-bold text-stone-800 mb-1">${s.name}</h3>
-              <p class="text-stone-700 italic mb-3">${s.alibi}</p>
-              <div class="flex flex-wrap gap-2">
-                <button type="button" onclick="selectVerdict('${s.id}', true)" id="btn-${s.id}-true"
-                  class="px-4 py-2 rounded-lg text-sm font-bold border border-stone-300 bg-white hover:bg-emerald-50 transition cursor-pointer">
-                  ✅ Innocenté(e)
-                </button>
-                <button type="button" onclick="selectVerdict('${s.id}', false)" id="btn-${s.id}-false"
-                  class="px-4 py-2 rounded-lg text-sm font-bold border border-stone-300 bg-white hover:bg-rose-50 transition cursor-pointer">
-                  🚨 Suspect(e)
-                </button>
-              </div>
-              <p id="exp-${s.id}" class="text-sm font-semibold mt-3 hidden"></p>
-            </div>
-          </div>
-        </div>
-      `).join("");
-
-      setMode(currentMode);
-    }
-
-    function switchCase(index) {
-      currentCaseIndex = index;
-      clearNotebookAndInputs();
-      initCase();
-      goBackToScene();
-    }
-
-    function nextCase() {
-      if (currentCaseIndex < cases.length - 1) {
-        switchCase(currentCaseIndex + 1);
-        window.scrollTo({ top: 0, behavior: "smooth" });
-      }
-    }
-
-    function saveAndValidateScene() {
-      let season, date, time;
-      if (currentMode === "easy") {
-        season = document.getElementById("easy-season").value;
-        date = document.getElementById("easy-date").value.trim();
-        time = document.getElementById("easy-time").value.trim();
-      } else {
-        season = document.getElementById("hard-season").value.trim();
-        date = document.getElementById("hard-date").value.trim();
-        time = document.getElementById("hard-time").value.trim();
-      }
-
-      const fb = document.getElementById("step1-feedback");
-      if (!season || !date || !time) {
-        fb.textContent = "Remplis les trois champs avant de continuer !";
-        fb.className = "text-sm font-semibold text-rose-700";
-        return;
-      }
-
-      document.getElementById("nb-season").textContent = season;
-      document.getElementById("nb-season").className = "font-bold text-sm text-stone-900 leading-snug block";
-      document.getElementById("nb-date").textContent = date;
-      document.getElementById("nb-date").className = "font-bold text-sm text-stone-900 leading-snug block";
-      document.getElementById("nb-time").textContent = time;
-      document.getElementById("nb-time").className = "font-bold text-sm text-stone-900 leading-snug block";
-
-      document.getElementById("step-1").classList.add("hidden");
-      document.getElementById("step-2").classList.remove("hidden");
-      fb.textContent = "";
-      window.scrollTo({ top: 0, behavior: "smooth" });
-    }
-
-    function goBackToScene() {
-      document.getElementById("step-2").classList.add("hidden");
-      document.getElementById("step-1").classList.remove("hidden");
-    }
-
-    function selectVerdict(suspectId, isInnocent) {
-      userVerdicts[suspectId] = isInnocent;
-      const btnTrue = document.getElementById(`btn-${suspectId}-true`);
-      const btnFalse = document.getElementById(`btn-${suspectId}-false`);
-
-      btnTrue.className = "px-4 py-2 rounded-lg text-sm font-bold border transition cursor-pointer " +
-        (isInnocent ? "bg-emerald-600 text-white border-emerald-700" : "bg-white border-stone-300 hover:bg-emerald-50");
-      btnFalse.className = "px-4 py-2 rounded-lg text-sm font-bold border transition cursor-pointer " +
-        (!isInnocent ? "bg-rose-600 text-white border-rose-700" : "bg-white border-stone-300 hover:bg-rose-50");
-    }
-
-    function checkVerdicts() {
-      const c = cases[currentCaseIndex];
-      const fb = document.getElementById("step2-feedback");
-      let answeredAll = true;
-      let score = 0;
-
-      c.suspects.forEach(s => {
-        if (userVerdicts[s.id] === undefined) answeredAll = false;
-      });
-
-      if (!answeredAll) {
-        fb.textContent = "Choisis un verdict pour chacun des 3 suspects !";
-        fb.className = "text-sm font-bold text-rose-700";
-        return;
-      }
-
-      c.suspects.forEach(s => {
-        const card = document.getElementById(`card-${s.id}`);
-        const exp = document.getElementById(`exp-${s.id}`);
-        const correct = userVerdicts[s.id] === s.innocent;
-        if (correct) score++;
-
-        exp.classList.remove("hidden");
-        if (correct) {
-          card.className = "border-2 border-emerald-400 rounded-xl p-4 bg-emerald-50/50 transition";
-          exp.textContent = `Exact ! ${s.explanation}`;
-          exp.className = "text-sm font-semibold mt-3 text-emerald-800";
-        } else {
-          card.className = "border-2 border-rose-400 rounded-xl p-4 bg-rose-50/50 transition";
-          exp.textContent = `Pas tout à fait : ${s.explanation}`;
-          exp.className = "text-sm font-semibold mt-3 text-rose-800";
-        }
-      });
-
-      fb.textContent = `Score : ${score} / ${c.suspects.length}`;
-      fb.className = score === c.suspects.length
-        ? "text-sm font-bold text-emerald-700"
-        : "text-sm font-bold text-amber-700";
-
-      const nextBtn = document.getElementById("btn-next-case");
-      if (currentCaseIndex < cases.length - 1) {
-        nextBtn.classList.remove("hidden");
-      } else {
-        fb.textContent += " — Toutes les enquêtes sont terminées !";
-      }
-    }
-
-    function resetGame() {
-      clearNotebookAndInputs();
-      initCase();
-      goBackToScene();
-    }
-
-    initCase();
-  </script>
-</body>
-</html>
